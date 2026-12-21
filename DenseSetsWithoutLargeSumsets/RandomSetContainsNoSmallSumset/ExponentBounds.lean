@@ -9,6 +9,7 @@ public import DenseSetsWithoutLargeSumsets.Combinatorics.Additive.ProperGAP
 public import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.ZModModel
 import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.CountingBaseBounds
 import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.ThresholdEstimates
+import Mathlib.Tactic.Lemma
 
 /-!
 # The bound on the term of each dimension

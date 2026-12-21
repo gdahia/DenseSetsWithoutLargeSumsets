@@ -8,6 +8,7 @@ module
 public import DenseSetsWithoutLargeSumsets.SumsetThreshold.Basic
 import DenseSetsWithoutLargeSumsets.Combinatorics.Additive.SumsetLowerBound
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Tactic.Lemma
 
 /-!
 # The lower bound for `φ(δ, N)`

@@ -9,6 +9,8 @@ public import DenseSetsWithoutLargeSumsets.Common
 import DenseSetsWithoutLargeSumsets.CountingSumsetsOfModerateSize.BoundedFreimanDimSets
 import SumOfSetsInSeveralDimensions.FreimanDimensionSumsetBounds
 import Mathlib.Combinatorics.Additive.PluenneckeRuzsa
+import Mathlib.Data.Nat.Choose.Bounds
+import Mathlib.Tactic.Lemma
 
 /-!
 # Counting sumsets of moderate size

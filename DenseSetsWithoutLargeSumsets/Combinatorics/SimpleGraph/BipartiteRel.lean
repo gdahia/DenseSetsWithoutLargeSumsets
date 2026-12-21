@@ -6,6 +6,9 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Extremal.Zarankiewicz
+import Aesop.Main
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The bipartite graph of a relation

@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+import Mathlib.Tactic.Lemma
 
 /-!
 # Monotonicity of the triangle removal constant

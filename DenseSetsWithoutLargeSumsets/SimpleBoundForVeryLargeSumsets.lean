@@ -7,6 +7,7 @@ module
 
 public import DenseSetsWithoutLargeSumsets.Probability
 import Mathlib.Combinatorics.Additive.RuzsaCovering
+import Mathlib.Tactic.Lemma
 
 /-!
 # The union bound for sumsets of very large size

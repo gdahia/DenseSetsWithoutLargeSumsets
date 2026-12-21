@@ -8,6 +8,7 @@ module
 public import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.CountingBaseBounds
 public import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.WitnessPairs
 import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.LargeSubsetsGAP
+import Mathlib.Tactic.Lemma
 
 /-!
 # Sets that contain a small sumset contain the sumset of a small pair
@@ -31,7 +32,7 @@ preimage of a proper progression `P` of `ZMod q`, and
 
 namespace DenseSetsWithoutLargeSumsets
 
-open Finset ChangFreimanRuzsa LargeSumsetsFromSubsets
+open Finset ChangFreimanRuzsa LargeSumsetsFromMediumSizedSubsets
 open scoped Pointwise
 
 noncomputable section
@@ -92,7 +93,7 @@ lemma pairSumsetIsSubset_event_subset_zmodGAPPreimageDimSmallWitnessPairs {γ C 
   have hC := one_le_sumset_card_coefficient_of_threshold_pair_sumset hγ_pos hn hδ_lower hδ_upper
     hAcard hBcard hAB
   have hψ := zmodModelEmbedding_iso hγ_pos C_pos hn
-  obtain ⟨A', A'', B', B'', hA'A'', hA''A, hB'B'', hB''B, hA''card, hB''card, hA'card, hB'card,
+  obtain ⟨A'', hA''A, B'', hB''B, A', hA'A'', B', hB'B'', hA''card, hB''card, hA'card, hB'card,
       hsum⟩ :=
     exists_subset_card_le_mul_sqrt_min_le_card_add (σ := 2 * C) (ε := ε γ) (by positivity)
       (ε_pos hγ_pos) (natCastImage_nonempty_of_card_eq hAcard hk)

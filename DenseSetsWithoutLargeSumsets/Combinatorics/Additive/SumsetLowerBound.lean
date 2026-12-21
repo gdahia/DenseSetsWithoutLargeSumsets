@@ -11,6 +11,7 @@ import DenseSetsWithoutLargeSumsets.Mathlib.Combinatorics.SimpleGraph.Extremal.K
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.Lemma
 
 /-!
 # Dense subsets of `[n]` contain large sumsets

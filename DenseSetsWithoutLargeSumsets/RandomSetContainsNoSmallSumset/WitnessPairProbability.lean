@@ -7,6 +7,8 @@ module
 
 public import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.WitnessPairs
 public import DenseSetsWithoutLargeSumsets.Probability
+import Aesop.Main
+import Mathlib.Tactic.Lemma
 
 /-!
 # The probability that a random set contains a given sumset

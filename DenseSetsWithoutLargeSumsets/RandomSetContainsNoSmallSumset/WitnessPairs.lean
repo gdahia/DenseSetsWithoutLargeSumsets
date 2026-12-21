@@ -7,6 +7,8 @@ module
 
 public import DenseSetsWithoutLargeSumsets.Combinatorics.Additive.ProperGAP
 public import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.Constants
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Progressions and pairs of small subsets
@@ -109,7 +111,7 @@ def properGAPsZModUpToDim {q : ℕ} (D s : ℕ) (hq : 0 < q) :
   exact (Finset.range (D + 1)).biUnion fun d ↦ properGAPsZModOfDim d s hq
 
 lemma mem_properGAPsZModUpToDim {q D s : ℕ} (hq : 0 < q) {P : GAP (ZMod q)} :
-    P ∈ properGAPsZModUpToDim D s hq ↔ P.Proper ∧ P.dim ≤ D ∧ #P.toFinset ≤ s := by
+    P ∈ properGAPsZModUpToDim D s hq ↔ P.Proper 1 ∧ P.dim ≤ D ∧ #P.toFinset ≤ s := by
   simp only [properGAPsZModUpToDim, mem_biUnion, mem_range, mem_properGAPsZModOfDim]
   grind
 

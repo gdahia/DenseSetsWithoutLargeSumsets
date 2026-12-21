@@ -6,6 +6,7 @@ Authors: Mitchell Horner
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Bipartite graphs: additions from Mathlib pull request #25841

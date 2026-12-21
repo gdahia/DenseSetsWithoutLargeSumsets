@@ -8,6 +8,7 @@ module
 public import DenseSetsWithoutLargeSumsets.Common
 public import Mathlib.Combinatorics.SimpleGraph.Extremal.Zarankiewicz
 import DenseSetsWithoutLargeSumsets.Combinatorics.SimpleGraph.BipartiteRel
+import Mathlib.Tactic.Lemma
 
 /-!
 # Sumsets in dense sets from the Zarankiewicz function

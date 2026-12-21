@@ -10,6 +10,7 @@ public import SumOfSetsInSeveralDimensions.FreimanDimension
 import CountingSetsWithSmallSumset.FreimanIsomorphismClasses.MembersInInterval
 import CountingSetsWithSmallSumset.FreimanIsomorphismClasses.RelationSpaces
 import CountingSetsWithSmallSumset.SmallSumsetIsomorphismClasses.ClassCountBounds
+import Mathlib.Tactic.Lemma
 
 /-!
 # Sets of natural numbers of bounded Freiman dimension

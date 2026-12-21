@@ -7,6 +7,7 @@ module
 
 public import DenseSetsWithoutLargeSumsets.DenseSubsetsWithoutLargeSumsets
 public import DenseSetsWithoutLargeSumsets.SumsetThreshold.Basic
+import Mathlib.Tactic.Lemma
 
 /-!
 # The upper bound for `φ(δ, N)`

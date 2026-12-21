@@ -5,10 +5,11 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import ChangFreimanRuzsa.FreimanDim
+public import ChangFreimanRuzsa.Covering.Container
 public import DenseSetsWithoutLargeSumsets.Common
-public import LargeSumsetsFromSubsets.MediumSizedSubsets
+public import LargeSumsetsFromMediumSizedSubsets.AddCommGroup
 import Mathlib.NumberTheory.Bertrand
+import Mathlib.Tactic.Lemma
 
 /-!
 # Constants for the random set argument
@@ -20,6 +21,7 @@ doubling constant `C` and an error `γ`, moves the problem from `[n]` to `ZMod q
 
 ## Main definitions
 
+* `changSizeExponent`: the exponent in the size bound of Chang's theorem.
 * `ε`: the error `ε = γ / (4 * (γ + 2))`.
 * `κ`: the doubling constant `κ = 6 * C ^ 2` given to Chang's theorem.
 * `lowerBltConstant`: the constant of the Bollobás–Leader–Tiba theorem for `σ = 2 * C` and `ε`.
@@ -37,13 +39,18 @@ doubling constant `C` and an error `γ`, moves the problem from `[n]` to `ZMod q
 
 namespace DenseSetsWithoutLargeSumsets
 
-open ChangFreimanRuzsa LargeSumsetsFromSubsets
+open ChangFreimanRuzsa LargeSumsetsFromMediumSizedSubsets
 
 noncomputable section
 
-/-- The bound `exp (freimanDimExponent κ) * k` on the size of the proper progression that
-Chang's theorem gives for a set of size at most `k` and doubling at most `κ`. -/
-def changCarrierBound (k : ℕ) (κ : ℝ) : ℝ := Real.exp (freimanDimExponent κ) * k
+/-- The exponent `10 ^ 10 * κ ^ 2 * (1 + log κ) ^ 3 + 2 * κ * log 2` in the size bound of Chang's
+theorem in `ZMod q`, for doubling `κ` and a `2`-proper progression. -/
+def changSizeExponent (κ : ℝ) : ℝ :=
+  10 ^ 10 * κ ^ 2 * (1 + Real.log κ) ^ 3 + 2 * κ * Real.log 2
+
+/-- The bound `exp (changSizeExponent κ) * k` on the size of the proper progression that Chang's
+theorem gives for a set of size at most `k` and doubling at most `κ`. -/
+def changCarrierBound (k : ℕ) (κ : ℝ) : ℝ := Real.exp (changSizeExponent κ) * k
 
 private lemma natCast_zmod_inj {q a b : ℕ} (ha : a < q) (hb : b < q) :
     (a : ZMod q) = b ↔ a = b := by
@@ -71,16 +78,19 @@ def ε (γ : ℝ) : ℝ := γ / (4 * (γ + 2))
 def κ (C : ℝ) : ℝ := 6 * C ^ (2 : ℕ)
 
 /-- The exponent of Chang's theorem for doubling `κ C`. -/
-def changExponent (C : ℝ) : ℝ := freimanDimExponent (κ C)
+def changExponent (C : ℝ) : ℝ := changSizeExponent (κ C)
 
-/-- The constant of the Bollobás–Leader–Tiba theorem for `σ = 2 * C` and the error `ε γ`. -/
-def lowerBltConstant (C γ : ℝ) : ℝ := bltConstant (2 * C) (ε γ)
+/-- The constant of the Bollobás–Leader–Tiba theorem, in its deterministic form, for `σ = 2 * C`
+and the error `ε γ`. -/
+def lowerBltConstant (C γ : ℝ) : ℝ :=
+  8 * (max 1 (MediumSizedSubsets.c (2 * C) (ε γ)) + 2 * C + 1) ^ 2
 
 /-- The maximum of `exp (changExponent C)` and `4 * lowerBltConstant C γ`. -/
 def lowerConstant (C γ : ℝ) : ℝ := max (Real.exp (changExponent C)) (4 * lowerBltConstant C γ)
 
-lemma one_le_lowerBltConstant {C : ℝ} (hC : 0 < 2 * C) (γ : ℝ) : 1 ≤ lowerBltConstant C γ :=
-  one_le_bltConstant hC.le _
+lemma one_le_lowerBltConstant {C : ℝ} (hC : 0 < 2 * C) (γ : ℝ) : 1 ≤ lowerBltConstant C γ := by
+  rw [lowerBltConstant]
+  nlinarith [le_max_left 1 (MediumSizedSubsets.c (2 * C) (ε γ))]
 
 lemma lowerBltConstant_le_lowerConstant {C : ℝ} (hC : 0 < 2 * C) (γ : ℝ) :
     lowerBltConstant C γ ≤ lowerConstant C γ := by
@@ -91,7 +101,7 @@ lemma one_le_lowerConstant {C : ℝ} (hC : 0 < 2 * C) (γ : ℝ) : 1 ≤ lowerCo
   (one_le_lowerBltConstant hC γ).trans (lowerBltConstant_le_lowerConstant hC γ)
 
 lemma lowerConstant_eq (C γ : ℝ) :
-    lowerConstant C γ = max (Real.exp (freimanDimExponent (κ C))) (4 * lowerBltConstant C γ) :=
+    lowerConstant C γ = max (Real.exp (changSizeExponent (κ C))) (4 * lowerBltConstant C γ) :=
   rfl
 
 lemma lowerConstant_pos (C γ : ℝ) : 0 < lowerConstant C γ :=

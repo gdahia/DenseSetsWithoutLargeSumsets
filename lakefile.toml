@@ -13,19 +13,19 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "CountingSetsWithSmallSumset"
 git = "https://github.com/gdahia/CountingSetsWithSmallSumset"
-rev = "56acf46b8d4aced99a05fc219f7d12287588146a"
+rev = "9d8679800682e69abd5e95a2ad3150145a91207b"
 
 # Source of Chang's theorem in `ZMod q`. It brings in APAP and Tau Ceti.
 [[require]]
 name = "ChangFreimanRuzsa"
 git = "https://github.com/gdahia/ChangFreimanRuzsa"
-rev = "9b982dd5390b720766b5254266cc9325c6dd3543"
+rev = "da628e51daae8e69d9b9801f6fac2e7d82350d18"
 
 # Source of Theorem 2 of Bollobás, Leader and Tiba.
 [[require]]
-name = "LargeSumsetsFromSubsets"
-git = "https://github.com/gdahia/LargeSumsetsFromSubsets"
-rev = "7a96aa57b58fa5a5a284e773cc6dbc0092b1a9fd"
+name = "LargeSumsetsFromMediumSizedSubsets"
+git = "https://github.com/gdahia/LargeSumsetsFromMediumSizedSubsets"
+rev = "0cf71d18c05203b4cbad8a9d1669a64f39499795"
 
 # Source of Ruzsa's lower bound for sumsets in several dimensions.
 [[require]]
@@ -34,11 +34,11 @@ git = "https://github.com/gdahia/SumOfSetsInSeveralDimensions"
 rev = "24fcd0e57388a656c971fb54d47881123bc35128"
 
 # Last, so that its pins of the shared dependencies take precedence on `lake update`. Pinned to
-# the commit TauCeti v4.36.0 pins, since Palomar requires TauCeti's exact manifest closure.
+# `v4.37.1`, which differs from the commit TauCeti v4.37.0 pins only in its `lean-toolchain`.
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+rev = "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf"
 
 # The proof development; `Solution.lean` imports it.
 [[lean_lib]]

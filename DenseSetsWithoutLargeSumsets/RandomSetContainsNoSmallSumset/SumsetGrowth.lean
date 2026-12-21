@@ -6,9 +6,12 @@ Authors: Gabriel Dahia
 module
 
 public import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.Constants
+public import SumOfSetsInSeveralDimensions.FreimanDimension
 import SumOfSetsInSeveralDimensions.FreimanDimensionSumsetBounds
 import Mathlib.Combinatorics.Additive.PluenneckeRuzsa
 import Mathlib.Data.Nat.Choose.Cast
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Sumsets of two sets with a small sumset

@@ -13,6 +13,7 @@ import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.ExponentBound
 import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.LargeSubsetsGAP
 import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.ThresholdEstimates
 import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.WitnessPairProbability
+import Mathlib.Tactic.Lemma
 
 /-!
 # A random set contains no pair with a small sumset

@@ -6,6 +6,7 @@ Authors: Gabriel Dahia
 module
 
 public import DenseSetsWithoutLargeSumsets.Common
+import Mathlib.Tactic.Lemma
 
 /-!
 # The threshold function `φ(δ, N)`

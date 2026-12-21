@@ -14,6 +14,9 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Probability.Distributions.Binomial
 import Mathlib.RingTheory.Polynomial.Bernstein
+import Aesop.Main
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The binomial random subset

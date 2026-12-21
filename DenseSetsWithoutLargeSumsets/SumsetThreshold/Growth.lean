@@ -9,6 +9,7 @@ public import DenseSetsWithoutLargeSumsets.ExplicitConstants
 public import DenseSetsWithoutLargeSumsets.SumsetThreshold.Basic
 import DenseSetsWithoutLargeSumsets.SumsetThreshold.LowerBound
 import DenseSetsWithoutLargeSumsets.SumsetThreshold.UpperBound
+import Mathlib.Tactic.Lemma
 
 /-!
 # `φ(δ, N)` grows like `log N`

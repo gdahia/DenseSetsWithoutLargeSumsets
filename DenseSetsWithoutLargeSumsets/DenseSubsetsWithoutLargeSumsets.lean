@@ -8,6 +8,8 @@ module
 public import DenseSetsWithoutLargeSumsets.ExplicitConstants
 import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.MainTheorem
 import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.ThresholdEstimates
+import Aesop.Main
+import Mathlib.Tactic.Lemma
 
 /-!
 # Dense subsets of `[n]` without large sumsets

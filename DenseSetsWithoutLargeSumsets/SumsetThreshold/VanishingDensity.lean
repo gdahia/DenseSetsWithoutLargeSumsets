@@ -8,6 +8,7 @@ module
 public import DenseSetsWithoutLargeSumsets.SumsetThreshold.Basic
 import DenseSetsWithoutLargeSumsets.SumsetThreshold.UpperBound
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Tactic.Lemma
 
 /-!
 # `φ(δ_N, N)` for densities tending to zero

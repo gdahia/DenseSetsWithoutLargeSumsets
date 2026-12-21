@@ -108,7 +108,7 @@ sources:
     id: "https://arxiv.org/abs/2206.09366"
     type: "paper"
     relationship: "background"
-    note: "Theorem 2 is proved in LargeSumsetsFromSubsets."
+    note: "Theorem 2 is proved in LargeSumsetsFromMediumSizedSubsets."
 
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
@@ -126,17 +126,17 @@ related_formalizations:
     relationship: "builds-on"
     note: >-
       A Lake dependency and the source of Chang's theorem in ZMod q with a t-proper progression
-      of dimension at most the Freiman dimension,
-      ChangFreimanRuzsa.exists_tProperGAP_zmod_dim_le_freimanDim, used for t = 2, and of
-      generalized arithmetic progressions, ChangFreimanRuzsa.GAP. It uses Chang's lemma on large spectra
+      of dimension at most the Freiman dimension and explicit constants,
+      ChangFreimanRuzsa.exists_tProperGAP_zmod_subset_dim_le_freimanDim_card_le, used for t = 2,
+      and of generalized arithmetic progressions, GAP. It uses Chang's lemma on large spectra
       from https://github.com/YaelDillies/apap and Minkowski's second theorem from
       https://github.com/TauCetiProject/TauCeti.
-  - id: "https://github.com/gdahia/LargeSumsetsFromSubsets"
+  - id: "https://github.com/gdahia/LargeSumsetsFromMediumSizedSubsets"
     relationship: "builds-on"
     note: >-
       A Lake dependency and the source of Theorem 2 of Bollobás, Leader and Tiba,
-      LargeSumsetsFromSubsets.exists_subset_card_le_mul_sqrt_min_le_card_add, used for small
-      sumsets.
+      LargeSumsetsFromMediumSizedSubsets.exists_subset_card_le_mul_sqrt_min_le_card_add, used for
+      small sumsets.
   - id: "https://github.com/gdahia/SumOfSetsInSeveralDimensions"
     relationship: "builds-on"
     note: >-
@@ -196,14 +196,14 @@ automation:
         versions of the function φ, of its upper bounds and of the reduction of the lower
         bound to the Zarankiewicz function, on branches of the repository.
     - method: "agent"
-      models: ["Claude Opus 5.5"]
+      models: ["Claude Opus 5.5", "Claude Sonnet 5.6"]
       framework: "Claude Code"
       tool_setup: >-
         Lean 4, Mathlib, shell, the arXiv sources of the paper and of the papers of Hernández
         and Hetzel and of Kra, Moreira, Richter and Robertson, and the branches of this
         repository.
       cost:
-        wall_time: "six sessions"
+        wall_time: "seven sessions"
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
@@ -237,7 +237,10 @@ automation:
         keep the descriptive names in the library and a second to write α instead of alpha.
         Then one instruction to leave Theorem 1.3 out of Challenge.lean and Solution.lean.
         Later, one instruction to restyle some of the proofs of ExplicitConstants.lean to the
-        author's standards, with a follow-up to refactor the remaining big proof.
+        author's standards, with a follow-up to refactor the remaining big proof. Later, one
+        instruction to move to the latest stable Lean toolchain and to the public versions of
+        the dependencies, with follow-ups that the maintainer would expose the constants of
+        LargeSumsetsFromMediumSizedSubsets and then that this was done.
   spend_usd: "not tracked"
   notes: >-
     The proofs up to commit 5f4b915 were written by Codex agents directed by Gabriel Dahia.
@@ -283,6 +286,11 @@ automation:
     Later, the agent restyled the proofs of ExplicitConstants.lean, splitting the bounds on the
     constants of Bollobás, Leader and Tiba and of Chang's theorem into shorter lemmas, and split
     the bound on the threshold of Lemma 2.1 along the thresholds it is the maximum of.
+    Later, the agent moved the repository to Lean and Mathlib v4.37.1 and to the latest public
+    commits of the dependencies. It adapted the proofs to the progressions and the explicit
+    Chang theorem of ChangFreimanRuzsa, which changes the exponent used for Chang's theorem in
+    Lemma 2.1, and to the constants of LargeSumsetsFromMediumSizedSubsets, which the
+    maintainer exposed. The statements of Challenge.lean did not change.
     Every proof is checked by Lean.
 
 fidelity:

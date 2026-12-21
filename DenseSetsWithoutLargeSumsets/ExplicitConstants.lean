@@ -11,6 +11,7 @@ public import DenseSetsWithoutLargeSumsets.SimpleBoundForVeryLargeSumsets
 import ChangFreimanRuzsa.ExponentBounds
 import DenseSetsWithoutLargeSumsets.Combinatorics.SimpleGraph.TriangleRemovalBound
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Tactic.Lemma
 
 /-!
 # Explicit constants for Theorems 1.1 and 1.3 and Corollary 1.2
@@ -90,7 +91,7 @@ private lemma two_le_exp_div {a : ℝ} (ha : 1 ≤ a) (hc : 0 < c) (hc' : c < 1)
 
 /-- `x ^ 2 ≤ exp (2 * a)` for `0 ≤ x ≤ exp a`. -/
 private lemma sq_le_exp_two_mul {x a : ℝ} (hx : 0 ≤ x) (h : x ≤ exp a) : x ^ 2 ≤ exp (2 * a) := by
-  rw [(by ring : 2 * a = (2 : ℕ) * a), exp_nat_mul]
+  rw [(by ring : 2 * a = (2 : ℕ) * a), exp_natCast_mul]
   exact pow_le_pow_left₀ hx h 2
 
 lemma densityCoefficient_le (hγ' : γ ≤ 1) (hc : 0 < c) (hc' : c < 1) :
@@ -136,16 +137,28 @@ private lemma κ_le (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c) (hc' : c < 1) 
   grw [sq_le_exp_two_mul (by linarith [two_le_moderateSumsetGapConstant hγ hγ' hc hc'])
     (moderateSumsetGapConstant_le hγ hγ' hc hc')]
 
+/-- `(1 + log x) ^ 2 ≤ 4 * x` for `1 ≤ x`. -/
+private lemma sq_one_add_log_le {x : ℝ} (hx : 1 ≤ x) : (1 + log x) ^ 2 ≤ 4 * x := by
+  have h : exp (log x / 2) ^ 2 = x := by
+    rw [← exp_natCast_mul, Nat.cast_ofNat, mul_div_cancel₀ _ two_ne_zero, exp_log (by linarith)]
+  nlinarith [log_nonneg hx, pow_le_pow_left₀ (by linarith [log_nonneg hx])
+    (add_one_le_exp (log x / 2)) 2]
+
 /-- The exponent of Chang's theorem in `lowerDensityExponent` is at most `exp (3500 / c)`. -/
 private lemma containerExponent_κ_le (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c) (hc' : c < 1) :
     ChangFreimanRuzsa.containerExponent (κ (moderateSumsetGapConstant (1 + γ) c)) ≤
       exp (3500 / c) := by
   have hκ := two_le_κ hγ hγ' hc hc'
-  grw [ChangFreimanRuzsa.containerExponent_le hκ, κ_le hγ hγ' hc hc']
+  have h : ChangFreimanRuzsa.containerExponent (κ (moderateSumsetGapConstant (1 + γ) c)) ≤
+      52 * 10 ^ 7 * κ (moderateSumsetGapConstant (1 + γ) c) ^ 3 := by
+    grw [ChangFreimanRuzsa.containerExponent_le_log hκ, sq_one_add_log_le (by linarith)]
+    apply le_of_eq
+    ring
+  grw [h, κ_le hγ hγ' hc hc']
   rw [mul_pow, ← mul_assoc, (by ring : (3500 : ℝ) / c = 44 / c + (3 : ℕ) * (1152 / c)), exp_add,
-    exp_nat_mul]
+    exp_natCast_mul]
   gcongr
-  grw [(by norm_num : (2 : ℝ) * 10 ^ 8 * 6 ^ 3 ≤ 2 ^ 44)]
+  grw [(by norm_num : (52 : ℝ) * 10 ^ 7 * 6 ^ 3 ≤ 2 ^ 44)]
   exact_mod_cast two_pow_le_exp_div 44 hc hc'
 
 /-- `150000 / c ≤ exp (3500 / c)`. -/
@@ -286,60 +299,61 @@ lemma mul_explicitRemovalConstant_le_one (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 
     γ * explicitRemovalConstant γ c ≤ 1 :=
   (mul_le_of_le_one_right hγ.le (explicitRemovalConstant_le_one hγ hγ' hc)).trans hγ'
 
-open LargeSumsetsFromSubsets in
+open LargeSumsetsFromMediumSizedSubsets MediumSizedSubsets in
 /-- The density parameter of Bollobás, Leader and Tiba is at least half the triangle removal
-constant at `bltRho K e / bltCap K / (36 * (1 + 16 * bltCap K ^ 7) ^ 2)`. -/
-private lemma triangleRemovalBound_le_two_mul_bltDelta {K e : ℝ} (hK : 1 ≤ K) (he : 0 < e)
+constant at `rho K e / D K / (36 * (1 + 16 * D K ^ 7) ^ 2)`. -/
+private lemma triangleRemovalBound_le_two_mul_delta {K e : ℝ} (hK : 1 ≤ K) (he : 0 < e)
     (he₁ : e ≤ 1) :
-    SimpleGraph.triangleRemovalBound
-        (bltRho K e / bltCap K / (36 * (1 + 16 * bltCap K ^ 7) ^ 2)) ≤ 2 * bltDelta K e := by
-  have hcap := hundred_le_bltCap hK
-  have hρ := bltRho_pos hK he
-  have hρ₁ := bltRho_le hK he he₁
-  have hη : 0 < bltRho K e / bltCap K / (36 * (1 + 16 * bltCap K ^ 7) ^ 2) := by positivity
-  have hηρ : bltRho K e / bltCap K / (36 * (1 + 16 * bltCap K ^ 7) ^ 2) ≤ bltRho K e := by
+    SimpleGraph.triangleRemovalBound (rho K e / D K / (36 * (1 + 16 * D K ^ 7) ^ 2)) ≤
+      2 * delta K e := by
+  have hD := hundred_le_D hK
+  have hD₀ : 0 < D K := by linarith
+  have hρ : 0 < rho K e := div_pos (pow_pos he 2) (by positivity)
+  have hρ₁ : rho K e ≤ e / 1000 := by
+    rw [rho, div_le_div_iff₀ (by positivity) (by norm_num)]
+    nlinarith
+  have hη : 0 < rho K e / D K / (36 * (1 + 16 * D K ^ 7) ^ 2) := by positivity
+  have hηρ : rho K e / D K / (36 * (1 + 16 * D K ^ 7) ^ 2) ≤ rho K e := by
     rw [div_div]
     refine div_le_self hρ.le (one_le_mul_of_one_le_of_one_le (by linarith) ?_)
-    nlinarith [pow_nonneg (by linarith : (0 : ℝ) ≤ bltCap K) 7]
-  rw [← div_le_iff₀' two_pos, bltDelta, ArithmeticRemoval.removalConst_eq]
-  push_cast
+    nlinarith [pow_nonneg hD₀.le 7]
+  rw [← div_le_iff₀' two_pos, delta, ArithmeticRemoval.removalBound]
   refine le_min (le_min ?_ ?_) le_rfl <;>
     linarith [SimpleGraph.triangleRemovalBound_le_cube hη,
       pow_le_of_le_one hη.le (by linarith) (by norm_num : (3 : ℕ) ≠ 0)]
 
-open LargeSumsetsFromSubsets in
-/-- The constant `bltCap (4 * C)` of Bollobás, Leader and Tiba in Lemma 2.1 is at most
+open LargeSumsetsFromMediumSizedSubsets MediumSizedSubsets in
+/-- The constant `D (4 * C)` of Bollobás, Leader and Tiba in Lemma 2.1 is at most
 `exp (1741 / c)`, where `C = moderateSumsetGapConstant (1 + γ) c`. -/
-private lemma bltCap_le (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c) (hc' : c < 1) :
-    bltCap (4 * moderateSumsetGapConstant (1 + γ) c) ≤ exp (1741 / c) := by
+private lemma D_le_exp (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c) (hc' : c < 1) :
+    D (4 * moderateSumsetGapConstant (1 + γ) c) ≤ exp (1741 / c) := by
   have hC₂ := two_le_moderateSumsetGapConstant hγ hγ' hc hc'
-  rw [bltCap, (by ring : (1741 : ℝ) / c = 13 / c + (3 : ℕ) * (576 / c)), exp_add, exp_nat_mul]
+  rw [D, (by ring : (1741 : ℝ) / c = 13 / c + (3 : ℕ) * (576 / c)), exp_add, exp_natCast_mul]
   grw [← moderateSumsetGapConstant_le hγ hγ' hc hc']
-  push_cast
   rw [mul_pow, ← mul_assoc]
   gcongr
   grw [(by norm_num : (100 : ℝ) * 4 ^ 3 ≤ 2 ^ 13)]
   exact_mod_cast two_pow_le_exp_div 13 hc hc'
 
-open LargeSumsetsFromSubsets in
-/-- The argument of the triangle removal constant in `bltDelta` is at least
+open LargeSumsetsFromMediumSizedSubsets MediumSizedSubsets in
+/-- The argument of the triangle removal constant in `delta` is at least
 `γ ^ 2 / exp (3 * 10 ^ 4 / c)`. -/
-private lemma le_bltRho_div (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c) (hc' : c < 1) :
+private lemma le_rho_div (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c) (hc' : c < 1) :
     γ ^ 2 / exp (3 * 10 ^ 4 / c) ≤
-      bltRho (4 * moderateSumsetGapConstant (1 + γ) c) (ε γ / 2) /
-        bltCap (4 * moderateSumsetGapConstant (1 + γ) c) /
-          (36 * (1 + 16 * bltCap (4 * moderateSumsetGapConstant (1 + γ) c) ^ 7) ^ 2) := by
+      rho (4 * moderateSumsetGapConstant (1 + γ) c) (ε γ / 2) /
+        D (4 * moderateSumsetGapConstant (1 + γ) c) /
+          (36 * (1 + 16 * D (4 * moderateSumsetGapConstant (1 + γ) c) ^ 7) ^ 2) := by
   set C := moderateSumsetGapConstant (1 + γ) c
-  have hcap := hundred_le_bltCap (K := 4 * C)
+  have hcap := hundred_le_D (K := 4 * C)
     (by linarith [two_le_moderateSumsetGapConstant hγ hγ' hc hc'])
-  rw [bltRho, Nat.cast_ofNat]
-  set cap := bltCap (4 * C)
+  rw [rho]
+  set cap := D (4 * C)
   have hA : cap ^ 2 * (1 + 16 * cap ^ 7) ^ 2 ≤ 289 * exp (27856 / c) := by
-    rw [← mul_pow, (by ring : (27856 : ℝ) / c = (16 : ℕ) * (1741 / c)), exp_nat_mul,
+    rw [← mul_pow, (by ring : (27856 : ℝ) / c = (16 : ℕ) * (1741 / c)), exp_natCast_mul,
       (by ring : 289 * exp (1741 / c) ^ 16 = (17 * exp (1741 / c) ^ 8) ^ 2)]
     refine pow_le_pow_left₀ (by positivity) ?_ 2
     nlinarith [one_le_pow₀ (n := 7) (by linarith : 1 ≤ cap),
-      pow_le_pow_left₀ (by linarith) (bltCap_le hγ hγ' hc hc') 8]
+      pow_le_pow_left₀ (by linarith) (D_le_exp hγ hγ' hc hc') 8]
   have hE : 36000 * 289 * 576 * exp (27856 / c) ≤ exp (3 * 10 ^ 4 / c) := by
     rw [(by ring : (3 * 10 ^ 4 : ℝ) / c = 2144 / c + 27856 / c), exp_add]
     gcongr
@@ -355,46 +369,56 @@ private lemma le_bltRho_div (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c) (hc' :
     _ = (ε γ / 2) ^ 2 * (36000 * 289 * 576 * exp (27856 / c)) := by ring
     _ ≤ (ε γ / 2) ^ 2 * exp (3 * 10 ^ 4 / c) := by gcongr
 
-open LargeSumsetsFromSubsets in
-/-- The density parameter `bltDelta` of Bollobás, Leader and Tiba in Lemma 2.1 is at least
+open LargeSumsetsFromMediumSizedSubsets MediumSizedSubsets in
+/-- The density parameter `delta` of Bollobás, Leader and Tiba in Lemma 2.1 is at least
 `3 / 8 * explicitRemovalConstant γ c`. -/
-private lemma mul_explicitRemovalConstant_le_bltDelta (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c)
+private lemma mul_explicitRemovalConstant_le_delta (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c)
     (hc' : c < 1) :
     3 / 8 * explicitRemovalConstant γ c ≤
-      bltDelta (4 * moderateSumsetGapConstant (1 + γ) c) (ε γ / 2) := by
+      delta (4 * moderateSumsetGapConstant (1 + γ) c) (ε γ / 2) := by
   rw [explicitRemovalConstant]
-  linarith [SimpleGraph.mul_triangleRemovalBound_le (by positivity) (le_bltRho_div hγ hγ' hc hc'),
-    triangleRemovalBound_le_two_mul_bltDelta (K := 4 * moderateSumsetGapConstant (1 + γ) c)
+  linarith [SimpleGraph.mul_triangleRemovalBound_le (by positivity) (le_rho_div hγ hγ' hc hc'),
+    triangleRemovalBound_le_two_mul_delta (K := 4 * moderateSumsetGapConstant (1 + γ) c)
       (by linarith [two_le_moderateSumsetGapConstant hγ hγ' hc hc']) (div_pos (ε_pos hγ) two_pos)
       (by linarith [ε_le_one_twelfth hγ hγ'])]
 
-open LargeSumsetsFromSubsets in
-/-- The sample constant of Bollobás, Leader and Tiba in Lemma 2.1 is at most
-`331776 * C / (γ * T)`, where `C = moderateSumsetGapConstant (1 + γ) c` and
-`T = explicitRemovalConstant γ c`. -/
-private lemma mul_bltSampleConst_le (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c) (hc' : c < 1) :
+open LargeSumsetsFromMediumSizedSubsets MediumSizedSubsets in
+/-- The sample constant `36 / (e * alpha K e)` of Bollobás, Leader and Tiba in Lemma 2.1 is at most
+`331776 * C / (γ * T)`, where `C = moderateSumsetGapConstant (1 + γ) c`,
+`T = explicitRemovalConstant γ c`, `K = 4 * C` and `e = ε γ / 2`. -/
+private lemma mul_sampleConst_le (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c) (hc' : c < 1) :
     γ * explicitRemovalConstant γ c *
-        bltSampleConst (4 * moderateSumsetGapConstant (1 + γ) c) (ε γ / 2) ≤
+        (36 / (ε γ / 2 * alpha (4 * moderateSumsetGapConstant (1 + γ) c) (ε γ / 2))) ≤
       331776 * moderateSumsetGapConstant (1 + γ) c := by
   have hK : 1 ≤ 4 * moderateSumsetGapConstant (1 + γ) c := by
     linarith [two_le_moderateSumsetGapConstant hγ hγ' hc hc']
   have he : 0 < ε γ / 2 := div_pos (ε_pos hγ) two_pos
   have hT := explicitRemovalConstant_pos (c := c) hγ
-  have hS := bltSampleConst_pos hK he
-  linarith [mul_bltDelta_mul_bltSampleConst hK he,
-    mul_le_mul (by linarith [le_ε hγ hγ'] : γ / 24 ≤ ε γ / 2)
-      (mul_le_mul_of_nonneg_right (mul_explicitRemovalConstant_le_bltDelta hγ hγ' hc hc') hS.le)
-      (by positivity) he.le]
+  have hα := alpha_pos hK he
+  have hS : 0 < 36 / (ε γ / 2 * alpha (4 * moderateSumsetGapConstant (1 + γ) c) (ε γ / 2)) :=
+    div_pos (by norm_num) (mul_pos he hα)
+  have h : ε γ / 2 * delta (4 * moderateSumsetGapConstant (1 + γ) c) (ε γ / 2) *
+        (36 / (ε γ / 2 * alpha (4 * moderateSumsetGapConstant (1 + γ) c) (ε γ / 2))) =
+      1296 * (4 * moderateSumsetGapConstant (1 + γ) c) := by
+    have hδ : delta (4 * moderateSumsetGapConstant (1 + γ) c) (ε γ / 2) =
+        36 * (4 * moderateSumsetGapConstant (1 + γ) c) *
+          alpha (4 * moderateSumsetGapConstant (1 + γ) c) (ε γ / 2) := by
+      rw [alpha,
+        mul_div_cancel₀ _ (by linarith : 36 * (4 * moderateSumsetGapConstant (1 + γ) c) ≠ 0)]
+    rw [hδ]
+    field_simp [(ε_pos hγ).ne', hα.ne']
+    ring
+  linarith [mul_le_mul (by linarith [le_ε hγ hγ'] : γ / 24 ≤ ε γ / 2)
+    (mul_le_mul_of_nonneg_right (mul_explicitRemovalConstant_le_delta hγ hγ' hc hc') hS.le)
+    (by positivity) he.le]
 
-open LargeSumsetsFromSubsets in
-private lemma originalBltConstant_two_mul_eq {C e : ℝ} (hC : 1 ≤ 2 * C) (he : e ≤ 1) :
-    originalBltConstant (2 * C) e = bltSampleConst (4 * C) (e / 2) := by
-  rw [originalBltConstant]
-  push_cast
-  rw [max_eq_left hC, min_eq_left he, ← mul_assoc]
+open LargeSumsetsFromMediumSizedSubsets MediumSizedSubsets in
+private lemma c_two_mul_eq {C e : ℝ} (hC : 1 ≤ 2 * C) (he : e ≤ 1) :
+    MediumSizedSubsets.c (2 * C) e = 36 / (e / 2 * alpha (4 * C) (e / 2)) := by
+  rw [MediumSizedSubsets.c, max_eq_left hC, min_eq_left he, ← mul_assoc]
   norm_num
 
-open LargeSumsetsFromSubsets in
+open LargeSumsetsFromMediumSizedSubsets MediumSizedSubsets in
 /-- The constant of Bollobás, Leader and Tiba in Lemma 2.1 is at most
 `10 ^ 12 * C ^ 2 / (γ * T) ^ 2`, where `C = moderateSumsetGapConstant (1 + γ) c` and
 `T = explicitRemovalConstant γ c`. -/
@@ -404,47 +428,48 @@ private lemma lowerBltConstant_le (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c) 
         (γ * explicitRemovalConstant γ c) ^ 2 := by
   set C := moderateSumsetGapConstant (1 + γ) c
   set T := explicitRemovalConstant γ c
-  set S := bltSampleConst (4 * C) (ε γ / 2)
+  set S := 36 / (ε γ / 2 * alpha (4 * C) (ε γ / 2)) with hS
   have hC₂ := two_le_moderateSumsetGapConstant hγ hγ' hc hc'
   have hT := explicitRemovalConstant_pos (c := c) hγ
+  have hS₀ : 0 < S := div_pos (by norm_num) (mul_pos (div_pos (ε_pos hγ) two_pos)
+    (alpha_pos (by linarith) (div_pos (ε_pos hγ) two_pos)))
   have hm : (max 1 S + 2 * C + 1) * (γ * T) ≤ 331780 * C := by
-    nlinarith [mul_le_mul_of_nonneg_right
-      (max_le_add_of_nonneg zero_le_one (bltSampleConst_pos (K := 4 * C) (by linarith)
-        (div_pos (ε_pos hγ) two_pos)).le)
-      (by positivity : (0 : ℝ) ≤ γ * T), mul_bltSampleConst_le hγ hγ' hc hc',
+    nlinarith [mul_le_mul_of_nonneg_right (max_le_add_of_nonneg zero_le_one hS₀.le)
+      (by positivity : (0 : ℝ) ≤ γ * T), mul_sampleConst_le hγ hγ' hc hc',
       mul_explicitRemovalConstant_le_one hγ hγ' hc]
-  rw [lowerBltConstant, bltConstant,
-    originalBltConstant_two_mul_eq (by linarith) (by linarith [ε_le_one_twelfth hγ hγ']),
+  rw [lowerBltConstant,
+    c_two_mul_eq (by linarith) (by linarith [ε_le_one_twelfth hγ hγ']), ← hS,
     le_div_iff₀ (by positivity)]
   nlinarith [mul_self_le_mul_self (by positivity) hm]
 
 /-! ### The exponent of Chang's theorem -/
 
-private lemma changExponent_nonneg (C : ℝ) : 0 ≤ changExponent C := by
-  have hκ : 0 ≤ κ C := by rw [κ]; positivity
-  have h := (sq_nonneg (κ C)).trans (ChangFreimanRuzsa.sq_le_containerExponent hκ)
-  rw [changExponent, ChangFreimanRuzsa.freimanDimExponent]
-  linarith [ChangFreimanRuzsa.properizationExponent_nonneg h,
-    ChangFreimanRuzsa.coordinateReductionExponent_nonneg h]
+private lemma changExponent_nonneg {C : ℝ} (hC : 1 ≤ C) : 0 ≤ changExponent C := by
+  have hκ : 1 ≤ κ C := by rw [κ]; nlinarith
+  have := log_nonneg hκ
+  have := log_nonneg one_le_two
+  rw [changExponent, changSizeExponent]
+  positivity
 
 /-- The exponent `changExponent C` of Lemma 2.1 is at most `exp (8200 / c)`. -/
 private lemma changExponent_le (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c) (hc' : c < 1) :
     changExponent (moderateSumsetGapConstant (1 + γ) c) ≤ exp (8200 / c) := by
   set C := moderateSumsetGapConstant (1 + γ) c
   have hκ := two_le_κ hγ hγ' hc hc'
-  have h₁ := ChangFreimanRuzsa.containerExponent_add_two_pow_mul_log_le hκ
-  have h₂ := ChangFreimanRuzsa.containerExponent_le hκ
-  have hX : changExponent C ≤ 529 * 10 ^ 27 * κ C ^ 7 := by
-    rw [changExponent, ChangFreimanRuzsa.freimanDimExponent,
-      ChangFreimanRuzsa.properizationExponent, ChangFreimanRuzsa.coordinateReductionExponent]
-    linarith [pow_nonneg (by linarith : (0 : ℝ) ≤ κ C) 3,
-      pow_le_pow_right₀ (by linarith : 1 ≤ κ C) (by norm_num : 3 ≤ 7)]
+  have hX : changExponent C ≤ (10 ^ 10 + 2) * κ C ^ 5 := by
+    have hL := log_nonneg (by linarith : 1 ≤ κ C)
+    have h₂ := log_nonneg one_le_two
+    rw [changExponent, changSizeExponent]
+    grw [(by linarith [log_le_sub_one_of_pos (by linarith : 0 < κ C)] : 1 + log (κ C) ≤ κ C),
+      (by linarith [log_le_sub_one_of_pos two_pos] : log 2 ≤ 1)]
+    linarith [le_self_pow₀ (by linarith : 1 ≤ κ C) (by norm_num : 5 ≠ 0)]
   grw [hX, κ_le hγ hγ' hc hc']
-  rw [mul_pow, ← mul_assoc, (by ring : (8200 : ℝ) / c = 136 / c + (7 : ℕ) * (1152 / c)), exp_add,
-    exp_nat_mul]
-  gcongr
-  grw [(by norm_num : (529 : ℝ) * 10 ^ 27 * 6 ^ 7 ≤ 2 ^ 136)]
-  exact_mod_cast two_pow_le_exp_div 136 hc hc'
+  rw [mul_pow, ← mul_assoc]
+  grw [(by norm_num : ((10 : ℝ) ^ 10 + 2) * 6 ^ 5 ≤ 2 ^ 47),
+    (by exact_mod_cast two_pow_le_exp_div 47 hc hc' : (2 : ℝ) ^ 47 ≤ exp (47 / c))]
+  rw [← exp_natCast_mul, ← exp_add, exp_le_exp, Nat.cast_ofNat, mul_div_assoc', ← add_div,
+    div_le_div_iff_of_pos_right hc]
+  norm_num
 
 /-! ### The threshold -/
 
@@ -473,20 +498,20 @@ private def lowerGapScale (C γ c : ℝ) : ℝ := (lowerBltConstant C γ + chang
 
 variable {C : ℝ}
 
-private lemma lowerBltConstant_div_le_lowerGapScale (hγ : 0 < γ) (hc : 0 < c) :
+private lemma lowerBltConstant_div_le_lowerGapScale (hC : 1 ≤ C) (hγ : 0 < γ) (hc : 0 < c) :
     lowerBltConstant C γ / (γ * c) ≤ lowerGapScale C γ c :=
-  div_le_div_of_nonneg_right (le_add_of_nonneg_right (changExponent_nonneg C)) (by positivity)
+  div_le_div_of_nonneg_right (le_add_of_nonneg_right (changExponent_nonneg hC)) (by positivity)
 
 private lemma lowerBltConstant_le_lowerGapScale (hC : 1 ≤ C) (hγ : 0 < γ) (hγ' : γ ≤ 1)
     (hc : 0 < c) (hc' : c < 1) : lowerBltConstant C γ ≤ lowerGapScale C γ c :=
   (le_div_self (by linarith [one_le_lowerBltConstant (by linarith : 0 < 2 * C) γ])
     (by positivity) ((mul_le_of_le_one_left hc.le hγ').trans hc'.le)).trans
-    (lowerBltConstant_div_le_lowerGapScale hγ hc)
+    (lowerBltConstant_div_le_lowerGapScale hC hγ hc)
 
 private lemma one_div_le_lowerGapScale (hC : 1 ≤ C) (hγ : 0 < γ) (hc : 0 < c) :
     1 / (γ * c) ≤ lowerGapScale C γ c :=
   (div_le_div_of_nonneg_right (one_le_lowerBltConstant (by linarith) γ) (by positivity)).trans
-    (lowerBltConstant_div_le_lowerGapScale hγ hc)
+    (lowerBltConstant_div_le_lowerGapScale hC hγ hc)
 
 private lemma one_le_lowerGapScale (hC : 1 ≤ C) (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c)
     (hc' : c < 1) : 1 ≤ lowerGapScale C γ c :=
@@ -496,7 +521,7 @@ private lemma one_le_lowerGapScale (hC : 1 ≤ C) (hγ : 0 < γ) (hγ' : γ ≤ 
 private lemma changExponent_le_lowerGapScale (hC : 1 ≤ C) (hγ : 0 < γ) (hγ' : γ ≤ 1)
     (hc : 0 < c) (hc' : c < 1) : changExponent C ≤ lowerGapScale C γ c := by
   have hB := one_le_lowerBltConstant (by linarith : 0 < 2 * C) γ
-  exact (le_div_self (changExponent_nonneg C) (by positivity)
+  exact (le_div_self (changExponent_nonneg hC) (by positivity)
     ((mul_le_of_le_one_left hc.le hγ').trans hc'.le)).trans
     (div_le_div_of_nonneg_right (le_add_of_nonneg_left (by linarith)) (by positivity))
 
@@ -524,7 +549,7 @@ private lemma lowerSqrtScale_le_lowerGapScale (hC : 1 ≤ C) (hγ : 0 < γ) (hγ
         exact (sqrt_le_left (by norm_num)).2 (by norm_num)
     _ = 384 * (lowerBltConstant C γ / γ) := by ring
     _ ≤ 384 * (lowerBltConstant C γ / (γ * c)) := by grw [mul_le_of_le_one_right hγ.le hc'.le]
-    _ ≤ 384 * lowerGapScale C γ c := by grw [lowerBltConstant_div_le_lowerGapScale hγ hc]
+    _ ≤ 384 * lowerGapScale C γ c := by grw [lowerBltConstant_div_le_lowerGapScale hC hγ hc]
 
 private lemma lowerGapSqrtScale_le_lowerGapScale (hC : 1 ≤ C) (hγ : 0 < γ) (hγ' : γ ≤ 1)
     (hc : 0 < c) (hc' : c < 1) : lowerGapSqrtScale C γ c ≤ 288 * lowerGapScale C γ c := by
@@ -537,7 +562,7 @@ private lemma lowerGapSqrtScale_le_lowerGapScale (hC : 1 ≤ C) (hγ : 0 < γ) (
         rw [div_pow, div_le_div_iff₀ hc (by positivity)]
         nlinarith [mul_pos hc (sub_pos.2 hc')]
     _ = 288 * (lowerBltConstant C γ / (γ * c)) := by ring
-    _ ≤ 288 * lowerGapScale C γ c := by grw [lowerBltConstant_div_le_lowerGapScale hγ hc]
+    _ ≤ 288 * lowerGapScale C γ c := by grw [lowerBltConstant_div_le_lowerGapScale hC hγ hc]
 
 private lemma one_le_lowerSqrtScale (hC : 1 ≤ C) (hγ : 0 < γ) (hγ' : γ ≤ 1) :
     1 ≤ lowerSqrtScale C γ := by
@@ -560,7 +585,7 @@ private lemma log_lowerConstant_le_lowerGapScale (hC : 1 ≤ C) (hγ : 0 < γ) (
   have hle : lowerConstant C γ ≤ exp (changExponent C) * (4 * lowerBltConstant C γ) := by
     rw [lowerConstant]
     exact max_le (le_mul_of_one_le_right (exp_pos _).le (by linarith))
-      (le_mul_of_one_le_left (by linarith) (one_le_exp (changExponent_nonneg C)))
+      (le_mul_of_one_le_left (by linarith) (one_le_exp (changExponent_nonneg hC)))
   grw [hle]
   · rw [log_mul (exp_pos _).ne' (by positivity), log_exp]
     linarith [log_le_self (by positivity : (0 : ℝ) ≤ 4 * lowerBltConstant C γ),
@@ -605,7 +630,7 @@ private lemma sq_mul_exp_changExponent_le (hC : 1 ≤ C) (hγ : 0 < γ) (hγ' : 
     (a * exp (changExponent C)) ^ 2 ≤ exp (10 ^ 12 * lowerGapScale C γ c ^ 4) := by
   have hV := one_le_lowerGapScale hC hγ hγ' hc hc'
   grw [haV, le_exp_self (36 * lowerGapScale C γ c)]
-  rw [← exp_add, ← exp_nat_mul, exp_le_exp]
+  rw [← exp_add, ← exp_natCast_mul, exp_le_exp]
   push_cast
   linarith [changExponent_le_lowerGapScale hC hγ hγ' hc hc', le_self_pow₀ hV (by norm_num : 4 ≠ 0)]
 
@@ -673,7 +698,8 @@ private lemma lowerGapScale_le (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c) (hc
     have hB := lowerBltConstant_le hγ hγ' hc hc'
     rw [le_div_iff₀ (by positivity)] at hB ⊢
     linarith [changExponent_le hγ hγ' hc hc', exp_pos (8200 / c),
-      mul_le_of_le_one_right (changExponent_nonneg (moderateSumsetGapConstant (1 + γ) c))
+      mul_le_of_le_one_right (changExponent_nonneg (C := moderateSumsetGapConstant (1 + γ) c)
+          (by linarith [two_le_moderateSumsetGapConstant hγ hγ' hc hc']))
         (pow_le_one₀ (by positivity) hD₁ (n := 2))]
   calc lowerGapScale (moderateSumsetGapConstant (1 + γ) c) γ c =
         (lowerBltConstant (moderateSumsetGapConstant (1 + γ) c) γ +
@@ -697,7 +723,7 @@ private lemma mul_exp_pow_lt (hc : 0 < c) (hc' : c < 1) :
         norm_num
     _ ≤ exp ((204 : ℕ) / c) * exp (8201 / c) ^ 4 := by grw [two_pow_le_exp_div 204 hc hc']
     _ = exp (33008 / c) := by
-        rw [← exp_nat_mul, ← exp_add]
+        rw [← exp_natCast_mul, ← exp_add]
         congr 1
         push_cast
         ring

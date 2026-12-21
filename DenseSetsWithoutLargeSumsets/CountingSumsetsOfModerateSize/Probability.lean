@@ -11,6 +11,7 @@ public import DenseSetsWithoutLargeSumsets.Probability
 import DenseSetsWithoutLargeSumsets.SimpleBoundForVeryLargeSumsets
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Monotone
+import Mathlib.Tactic.Lemma
 
 /-!
 # The probability that a random set contains a sumset of moderate size

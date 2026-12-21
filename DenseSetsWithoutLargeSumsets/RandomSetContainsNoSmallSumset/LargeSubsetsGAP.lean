@@ -7,9 +7,14 @@ module
 
 public import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.ZModModel
 public import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.WitnessPairs
+public import SumOfSetsInSeveralDimensions.FreimanDimension
+import ChangFreimanRuzsa.Explicit
+import ChangFreimanRuzsa.ExponentBounds
 import SumOfSetsInSeveralDimensions.FreimanDimensionSumsetBounds
 import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.SumsetGrowth
 import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.ThresholdEstimates
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # A progression that contains two large subsets
@@ -34,7 +39,7 @@ for sumsets in several dimensions gives `|A₀ + B₀| ≥ (1 - 2 * ε γ) * fre
 
 namespace DenseSetsWithoutLargeSumsets
 
-open Finset ChangFreimanRuzsa LargeSumsetsFromSubsets SumOfSetsInSeveralDimensions
+open Finset ChangFreimanRuzsa LargeSumsetsFromMediumSizedSubsets SumOfSetsInSeveralDimensions
 open scoped Pointwise
 
 noncomputable section
@@ -78,11 +83,11 @@ private lemma exp_mul_card_image_union_le {γ C c : ℝ} {n q : ℕ} {δ : unitI
     (hδ_lower : (n : ℝ) ^ (-lowerDensityExponent C γ) < (δ : ℝ)) (hδ_upper : (δ : ℝ) ≤ 1 - c)
     (hAcard : #A = pairCardThreshold (3 + γ) n δ) (hBcard : #B = pairCardThreshold (3 + γ) n δ)
     (hA₀A : A₀ ⊆ A) (hB₀B : B₀ ⊆ B) :
-    Real.exp (freimanDimExponent (κ C)) * #(A₀.image ψ ∪ B₀.image ψ) ≤ q := by
+    Real.exp (changExponent C) * #(A₀.image ψ ∪ B₀.image ψ) ≤ q := by
   have hX : (#(A₀.image ψ ∪ B₀.image ψ) : ℝ) ≤ 2 * pairCardThreshold (3 + γ) n δ :=
     mod_cast card_image_union_le_two_mul hAcard hBcard hA₀A hB₀B
   have hq := density_coeff_log_lt_exp_neg_mul_q hγ_pos hc_pos hc_lt hn hq_lower
-  rw [changExponent, Real.exp_neg, ← div_eq_inv_mul, lt_div_iff₀' (Real.exp_pos _)] at hq
+  rw [Real.exp_neg, ← div_eq_inv_mul, lt_div_iff₀' (Real.exp_pos _)] at hq
   refine (mul_le_mul_of_nonneg_left ?_ (Real.exp_nonneg _)).trans hq.le
   linarith [pairCardThreshold_le_density_log_of_lower_density hγ_pos hc_pos
     ((lowerSizeThreshold_le_lowerGapThreshold C γ c).trans_lt hn) hδ_lower hδ_upper]
@@ -110,6 +115,22 @@ private lemma exp_lt_card_image_union {γ C : ℝ} {n q : ℕ} {δ : unitInterva
   linarith [two_mul_chang_size_threshold_lt_pairCardThreshold hγ_pos hC_one
     (one_lt_nat_of_lowerSizeThreshold_lt hn) hδ_lower hδ_upper,
     half_le_card_image_union (B₀ := B₀) hγ_pos hγ_le hψ hA₀int hA₀large]
+
+/-- A set larger than `exp (containerExponent κ)` meets the size condition of the explicit form of
+Chang's theorem. -/
+private lemma mul_sq_le_exp_containerExponent {κ : ℝ} (hκ : 0 ≤ κ) :
+    7 * 10 ^ 7 * κ ^ 2 ≤ Real.exp (containerExponent κ) := by
+  have h : 256 ≤ containerExponent κ := by
+    have := iterationBound_nonneg hκ
+    unfold containerExponent
+    have : (0 : ℝ) ≤ 3 * translateCount κ * (iterationBound κ + 1) := by positivity
+    linarith [(Nat.cast_nonneg (bohrGAPDim κ) : (0 : ℝ) ≤ bohrGAPDim κ)]
+  refine le_trans ?_ (Real.pow_div_factorial_le_exp _ (by linarith) 6)
+  rw [le_div_iff₀ (by positivity), pow_succ (containerExponent κ) 5]
+  grw [sq_le_containerExponent hκ, ← h]
+  rw [mul_right_comm]
+  gcongr
+  norm_num [Nat.factorial]
 
 private lemma freimanDim_le_two_mul_ceil_sub_one {q : ℕ} {K : ℝ} {X : Finset (ZMod q)}
     (hX : X.Nonempty) (hXX : (#(X + X) : ℝ) ≤ K * #X) : freimanDim X ≤ 2 * ⌈K⌉₊ - 1 := by
@@ -198,17 +219,19 @@ lemma largeSubsets_exists_zmodGAPPreimageContainer {γ C c : ℝ} {n : ℕ}
     hc_pos hc_lt hn_gap (zmodModelQ_lower hγ_pos C_pos hn) hδ_lower hδ_upper_c hAcard hBcard
     hA₀A hB₀B
   obtain ⟨P, hP, hXP, hPdim, hPcard⟩ :=
-    exists_tProperGAP_zmod_dim_le_freimanDim _ hq le_rfl (two_le_κ_of_one_le hC) hXX
-      (mul_bohrGAPDim_le_of_exp_lt (two_le_κ_of_one_le hC) hXlower) (by simpa using hXupper)
-  rw [GAP.two_nsmul] at hP
-  rw [tProperExponent_two, add_zero] at hPcard
+    exists_tProperGAP_zmod_subset_dim_le_freimanDim_card_le _ hq le_rfl (two_le_κ_of_one_le hC)
+      hXX ((mul_sq_le_exp_containerExponent (by linarith [two_le_κ_of_one_le hC])).trans
+        hXlower.le) (by simpa [changExponent, changSizeExponent] using hXupper)
   have hdim := freimanDim_le_two_mul_ceil_sub_one
     (card_pos.1 (mod_cast (Real.exp_pos _).trans hXlower)) hXX
-  refine ⟨P, (mem_properGAPsZModUpToDim hq.pos).2 ⟨hP.of_add_self, ?_, ?_⟩, ?_, ?_, hPdim, hdim⟩
+  refine ⟨P, (mem_properGAPsZModUpToDim hq.pos).2
+    ⟨hP.mono (P.body_eq ▸ ConvexBody.zero_mem_box _) zero_le_one (by norm_num), ?_, ?_⟩,
+    ?_, ?_, hPdim, hdim⟩
   · exact (hPdim.trans hdim).trans (two_mul_ceil_κ_sub_one_le_pairCardThreshold hγ_pos hC
       (one_lt_nat_of_lowerSizeThreshold_lt hn) hδ_lower hδ_upper)
   · exact card_toFinset_le_ceil_changCarrierBound
-      (card_image_union_le_two_mul hAcard hBcard hA₀A hB₀B) hPcard
+      (card_image_union_le_two_mul hAcard hBcard hA₀A hB₀B)
+      (by simpa [changCarrierBound, changSizeExponent] using hPcard)
   · intro a ha
     exact mem_filter.2 ⟨hA₀A.trans hAint ha, hXP (mem_union_left _ (mem_image_of_mem _ ha))⟩
   · intro b hb

@@ -7,6 +7,8 @@ module
 
 public import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.Constants
 import SumOfSetsInSeveralDimensions.FreimanDimensionSumsetBounds
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Estimates for the thresholds and the density exponent

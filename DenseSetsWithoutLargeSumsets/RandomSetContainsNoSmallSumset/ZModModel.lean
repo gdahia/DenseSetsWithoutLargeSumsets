@@ -7,6 +7,7 @@ module
 
 public import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.Constants
 import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.ThresholdEstimates
+import Mathlib.Tactic.Lemma
 
 /-!
 # The model of `[n]` in `ZMod q`
