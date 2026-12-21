@@ -5,13 +5,14 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import DenseSetsWithoutLargeSumsets.Common
+public import DenseSetsWithoutLargeSumsets.SumsetEvents
 import DenseSetsWithoutLargeSumsets.Combinatorics.Additive.SumsetFromZarankiewicz
 import DenseSetsWithoutLargeSumsets.Mathlib.Combinatorics.SimpleGraph.Extremal.KovariSosTuran
 import Mathlib.Algebra.Order.Algebra
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Lemma
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Dense subsets of `[n]` contain large sumsets
@@ -30,7 +31,6 @@ gives a condition on `k` with no rational powers.
 
 ## Main statements
 
-* `pairEvent_of_lt_density`: the condition above, for every `0 < m ≤ n`.
 * `pairEvent_of_mul_log_le`: if `k * (log (1 / δ) + t) + 2 * log k + 2 ≤ log n` and
   `k * (1 + t) < t * δ * n` for some `t ≥ 0`, then `S` contains such a sumset.
 * `eventually_pairEvent_of_rpow_le_card`: for fixed `k ≥ 1` and `α < 1 / k`, every `S ⊆ [n]` with
@@ -45,10 +45,9 @@ open Filter Finset SimpleGraph Real
 
 /-- The reduction to the Zarankiewicz function, with the Kővári–Sós–Turán bound in place of the
 Zarankiewicz function. -/
-lemma exists_pairEvent_of_kovariSosTuran {n m k : ℕ} (hk : 1 ≤ k) (hmn : m ≤ n) {S : Finset ℕ}
-    (hS : S ⊆ interval n)
-    (hz : ((k : ℝ) - 1) ^ (k : ℝ)⁻¹ * (n + m) * (m : ℝ) ^ (1 - (k : ℝ)⁻¹) + ((k : ℝ) - 1) * m + m
-      < m * #S) :
+private lemma exists_pairEvent_of_kovariSosTuran {n m k : ℕ} (hk : 1 ≤ k) (hmn : m ≤ n)
+    {S : Finset ℕ} (hS : S ⊆ interval n)
+    (hz : (k - 1) ^ (k : ℝ)⁻¹ * (n + m) * m ^ (1 - (k : ℝ)⁻¹) + ((k : ℝ) - 1) * m + m < m * #S) :
     pairEvent n k S := by
   apply exists_pairEvent_of_zarankiewicz_add_lt hmn hS
   have hkst := zarankiewicz_le (n + m) m hk le_rfl
@@ -60,10 +59,9 @@ lemma exists_pairEvent_of_kovariSosTuran {n m k : ℕ} (hk : 1 ≤ k) (hmn : m �
 /-- Let `S ⊆ [n]` with `|S| ≥ δ n` and let `0 < m ≤ n`. If
 `(k - 1) ^ (1 / k) * (1 + m / n) * m ^ (-1 / k) + k / n < δ`, then `S` contains a sumset `A + B`
 with `A, B ⊆ [n]` and `|A|, |B| ≥ k`. -/
-lemma pairEvent_of_lt_density {n m k : ℕ} {δ : ℝ} {S : Finset ℕ} (hk : 1 ≤ k) (hm : 0 < m)
+private lemma pairEvent_of_lt_density {n m k : ℕ} {δ : ℝ} {S : Finset ℕ} (hk : 1 ≤ k) (hm : 0 < m)
     (hmn : m ≤ n) (hS : S ⊆ interval n) (hcard : δ * n ≤ #S)
-    (hδ : ((k : ℝ) - 1) ^ (k : ℝ)⁻¹ * (1 + (m : ℝ) / n) * (m : ℝ) ^ (-(k : ℝ)⁻¹) + (k : ℝ) / n
-      < δ) :
+    (hδ : (k - 1) ^ (k : ℝ)⁻¹ * (1 + m / n) * m ^ (-(k : ℝ)⁻¹) + k / n < δ) :
     pairEvent n k S := by
   have hm0 : (0 : ℝ) < m := mod_cast hm
   have hn0 : (0 : ℝ) < n := mod_cast hm.trans_le hmn
@@ -105,8 +103,8 @@ private lemma exp_mul_exp_mul_exp_add_div_lt {K N δ t : ℝ} (hK : 1 ≤ K) (hN
   rw [one_div, log_inv] at hlog
   have h₁ : exp (log K / K) * exp (2 / K) * exp (-(log N - log K) / K) ≤ δ / (1 + t) := by
     rw [← exp_add, ← exp_add, ← add_div, ← add_div, ← exp_log hδ]
-    refine le_trans ?_ (div_le_div_of_nonneg_left (exp_pos _).le (by positivity)
-      (add_comm 1 t ▸ add_one_le_exp t))
+    grw [← div_le_div_of_nonneg_left (exp_pos _).le (by positivity) (add_comm 1 t ▸ add_one_le_exp
+      t)]
     rw [← exp_sub, exp_le_exp, div_le_iff₀ (by linarith : 0 < K)]
     linarith
   have h₂ : K / N < δ * t / (1 + t) := by
@@ -118,24 +116,22 @@ private lemma exp_mul_exp_mul_exp_add_div_lt {K N δ t : ℝ} (hK : 1 ≤ K) (hN
 `k * (log (1 / δ) + t) + 2 * log k + 2 ≤ log n` and `k * (1 + t) < t * δ * n`, then `S` contains a
 sumset `A + B` with `A, B ⊆ [n]` and `|A|, |B| ≥ k`. -/
 lemma pairEvent_of_mul_log_le {n k : ℕ} {δ t : ℝ} {S : Finset ℕ} (hk : 1 ≤ k) (hkn : k ≤ n)
-    (hδ : 0 < δ) (ht : 0 ≤ t)
-    (hlog : k * (log (1 / δ) + t) + 2 * log k + 2 ≤ log n) (hkδ : k * (1 + t) < t * δ * n)
-    (hS : S ⊆ interval n) (hcard : δ * n ≤ #S) :
+    (hδ : 0 < δ) (ht : 0 ≤ t) (hlog : k * (log (1 / δ) + t) + 2 * log k + 2 ≤ log n)
+    (hkδ : k * (1 + t) < t * δ * n) (hS : S ⊆ interval n) (hcard : δ * n ≤ #S) :
     pairEvent n k S := by
   have hK : (1 : ℝ) ≤ k := mod_cast hk
   have hKN : (k : ℝ) ≤ n := mod_cast hkn
   have hN : (0 : ℝ) < n := by linarith
   have hK0 : (0 : ℝ) < k := by linarith
   refine pairEvent_of_lt_density (m := ⌈(n : ℝ) / k⌉₊) hk (Nat.ceil_pos.2 (div_pos hN hK0))
-    (Nat.ceil_le.2 (div_le_self hN.le hK)) hS hcard
-    (lt_of_le_of_lt ?_ (exp_mul_exp_mul_exp_add_div_lt hK hN hδ ht hlog hkδ))
-  gcongr
-  · exact sub_one_rpow_inv_le_exp hK
-  · exact one_add_div_le_exp hK hKN (Nat.ceil_lt_add_one (div_pos hN hK0).le).le
-  · exact rpow_neg_inv_le_exp hK0 hN (Nat.le_ceil _)
+    (Nat.ceil_le.2 (div_le_self hN.le hK)) hS hcard ?_
+  grw [sub_one_rpow_inv_le_exp hK,
+    one_add_div_le_exp hK hKN (Nat.ceil_lt_add_one (div_pos hN hK0).le).le,
+    rpow_neg_inv_le_exp hK0 hN (Nat.le_ceil _)]
+  exact exp_mul_exp_mul_exp_add_div_lt hK hN hδ ht hlog hkδ
 
-/-- For fixed `k ≥ 1` and `α < 1 / k`, if `n` is large then every `S ⊆ [n]` with
-`|S| ≥ n ^ (1 - α)` contains a sumset `A + B` with `A, B ⊆ [n]` and `|A|, |B| ≥ k`. -/
+/-- For fixed `k ≥ 1` and `α < 1 / k`, if `n` is large then every `S ⊆ [n]` with `|S| ≥ n ^ (1 - α)`
+contains a sumset `A + B` with `A, B ⊆ [n]` and `|A|, |B| ≥ k`. -/
 lemma eventually_pairEvent_of_rpow_le_card {k : ℕ} {α : ℝ} (hk : 1 ≤ k) (hα : α < (k : ℝ)⁻¹) :
     ∀ᶠ n : ℕ in atTop, ∀ S : Finset ℕ, S ⊆ interval n → (n : ℝ) ^ (1 - α) ≤ #S →
       pairEvent n k S := by

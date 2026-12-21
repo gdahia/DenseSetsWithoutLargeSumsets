@@ -5,10 +5,11 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import DenseSetsWithoutLargeSumsets.Common
+public import DenseSetsWithoutLargeSumsets.SumsetEvents
 public import Mathlib.Combinatorics.SimpleGraph.Extremal.Zarankiewicz
 import DenseSetsWithoutLargeSumsets.Combinatorics.SimpleGraph.BipartiteRel
 import Mathlib.Tactic.Lemma
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Sumsets in dense sets from the Zarankiewicz function
@@ -21,8 +22,6 @@ maximum of `I`, then the sets `A = {M + 1 - i | i ∈ I}` and `B = {j - M | j �
 
 ## Main statements
 
-* `exists_pairEvent_of_zarankiewicz_lt`: if `zarankiewicz (n + m) m k k < m * |{s ∈ S | 2 ≤ s}|`,
-  then `S` contains `A + B` with `A, B ⊆ [n]` and `|A|, |B| ≥ k`.
 * `exists_pairEvent_of_zarankiewicz_add_lt`: the same with the hypothesis
   `zarankiewicz (n + m) m k k + m < m * |S|`.
 -/
@@ -65,8 +64,8 @@ private lemma pairEvent_of_forall_sub_mem {n m k : ℕ} {S I J : Finset ℕ} (hS
     grind
 
 private lemma mul_card_filter_le_card_filter {n m : ℕ} {S : Finset ℕ} (hS : S ⊆ interval n) :
-    m * #{s ∈ S | 2 ≤ s} ≤ #{p ∈ (univ : Finset (Fin (n + m) × Fin m)) |
-      (p.2 : ℕ) < p.1 ∧ (p.1 : ℕ) + 1 - p.2 ∈ S} := by
+    m * #{s ∈ S | 2 ≤ s} ≤ #((univ : Finset (Fin (n + m) × Fin m)).filter fun (j, i) ↦
+      (i : ℕ) < j ∧ (j : ℕ) + 1 - i ∈ S) := by
   rw [← (by simp : #((univ : Finset (Fin m)) ×ˢ {s ∈ S | 2 ≤ s}) = m * #{s ∈ S | 2 ≤ s})]
   apply card_le_card_of_surjOn fun (j, i) ↦ (i, (j : ℕ) + 1 - i)
   rintro ⟨i, s⟩ hq
@@ -80,9 +79,9 @@ private lemma mul_card_filter_le_card_filter {n m : ℕ} {S : Finset ℕ} (hS : 
   · simp only [Prod.mk.injEq, true_and]
     grind
 
-/-- If `S ⊆ [n]` and `zarankiewicz (n + m) m k k < m * |{s ∈ S | 2 ≤ s}|` for some `m ≤ n`, then
-`S` contains a sumset `A + B` with `A, B ⊆ [n]` and `|A|, |B| ≥ k`. -/
-lemma exists_pairEvent_of_zarankiewicz_lt {n m k : ℕ} (hmn : m ≤ n) {S : Finset ℕ}
+/-- If `S ⊆ [n]` and `zarankiewicz (n + m) m k k < m * |{s ∈ S | 2 ≤ s}|` for some `m ≤ n`, then `S`
+contains a sumset `A + B` with `A, B ⊆ [n]` and `|A|, |B| ≥ k`. -/
+private lemma exists_pairEvent_of_zarankiewicz_lt {n m k : ℕ} (hmn : m ≤ n) {S : Finset ℕ}
     (hS : S ⊆ interval n) (hz : zarankiewicz (n + m) m k k < m * #{s ∈ S | 2 ≤ s}) :
     pairEvent n k S := by
   obtain ⟨J, I, hJ, hI, hrel⟩ := exists_forall_rel_of_zarankiewicz_lt

@@ -18,15 +18,15 @@ points of `P`. This bounds the number of proper progressions of given dimension 
 
 ## Main definitions
 
-* `properGAPsZModOfDim d s hq`: the proper progressions of dimension `d` with at most `s` points
-  in `ZMod q`.
+* `properGAPsZModOfDim d s hq`: the proper progressions of dimension `d` with at most `s` points in
+  `ZMod q`.
 
 ## Main statements
 
-* `properGAPsZModOfDim_card`: there are at most `q ^ (d + 1) * s ^ d` of them.
+* `card_properGAPsZModOfDim_le`: there are at most `q ^ (d + 1) * s ^ d` of them.
 -/
 
-@[expose] public section
+public section
 
 namespace DenseSetsWithoutLargeSumsets
 
@@ -35,9 +35,11 @@ open Finset
 noncomputable section
 
 /-- A progression of dimension `0` has one point. -/
-lemma card_toFinset_eq_one_of_dim_eq_zero {G : Type*} [DecidableEq G] [AddCommGroup G]
-    (P : GAP G) (hdim : P.dim = 0) : #P.toFinset = 1 := by
-  apply le_antisymm (P.card_le_size.trans_eq ?_) (card_pos.2 P.nonempty)
+lemma card_toFinset_eq_one_of_dim_eq_zero {G : Type*} [DecidableEq G] [AddCommGroup G] {P : GAP G}
+    (hdim : P.dim = 0) : #P.toFinset = 1 := by
+  refine le_antisymm ?_ (card_pos.2 P.nonempty)
+  grw [P.card_le_size]
+  apply le_of_eq
   apply prod_eq_one
   intro i _
   exact absurd hdim i.pos.ne'
@@ -48,7 +50,7 @@ private lemma bound_lt_card_toFinset {G : Type*} [DecidableEq G] [AddCommGroup G
   exact single_le_prod (f := fun j ↦ P.bound j + 1) (fun _ _ ↦ Nat.le_add_left _ _) (mem_univ i)
 
 /-- The proper progressions of dimension `d` with at most `s` points in `ZMod q`, as a set. -/
-def properGAPsZModOfDimSet (q d : ℕ) (s : ℝ) : Set (GAP (ZMod q)) :=
+private def properGAPsZModOfDimSet (q d : ℕ) (s : ℝ) : Set (GAP (ZMod q)) :=
   {P : GAP (ZMod q) | P.Proper 1 ∧ P.dim = d ∧ #P.toFinset ≤ s}
 
 /-- The data that determine a proper progression of dimension `d` with at most `s` points: the
@@ -68,10 +70,10 @@ private lemma properGAPsZModOfDimSet_subset_range (q d s : ℕ) :
   have hhom' : hom = GAP.stepsHom step := hhom
   have hbody' : body = ConvexBody.box bound := hbody
   subst hhom' hbody'
-  refine ⟨(origin, step, fun i ↦ ⟨bound i, ?_⟩), rfl⟩
-  exact (bound_lt_card_toFinset hP i).trans_le (mod_cast hcard)
+  exact ⟨(origin, step, fun i ↦
+    ⟨bound i, (bound_lt_card_toFinset hP i).trans_le (mod_cast hcard)⟩), rfl⟩
 
-lemma properGAPsZModOfDimSet_finite {q : ℕ} (d s : ℕ) (hq : 0 < q) :
+private lemma properGAPsZModOfDimSet_finite {q : ℕ} (d s : ℕ) (hq : 0 < q) :
     (properGAPsZModOfDimSet q d s).Finite := by
   have : NeZero q := ⟨hq.ne'⟩
   exact (Set.finite_range _).subset (properGAPsZModOfDimSet_subset_range q d s)
@@ -91,15 +93,15 @@ private lemma card_gapCode {q d s : ℕ} [NeZero q] :
 
 /-- There are at most `q ^ (d + 1) * s ^ d` proper progressions of dimension `d` with at most `s`
 points in `ZMod q`. -/
-lemma properGAPsZModOfDim_card {q d s : ℕ} (hq : 0 < q) :
+lemma card_properGAPsZModOfDim_le {q d s : ℕ} (hq : 0 < q) :
     #(properGAPsZModOfDim d s hq) ≤ q ^ (d + 1) * s ^ d := by
   have : NeZero q := ⟨hq.ne'⟩
   classical
-  refine (card_le_card (t := univ.image (gapOfCode (q := q) (d := d) (s := s))) ?_).trans
-    (card_image_le.trans_eq card_gapCode)
-  intro P hP
-  rw [properGAPsZModOfDim, Set.Finite.mem_toFinset] at hP
-  simpa using properGAPsZModOfDimSet_subset_range q d s hP
+  grw [card_le_card (t := univ.image (gapOfCode (q := q) (d := d) (s := s))) ?_]
+  · exact card_image_le.trans_eq card_gapCode
+  · intro P hP
+    rw [properGAPsZModOfDim, Set.Finite.mem_toFinset] at hP
+    simpa using properGAPsZModOfDimSet_subset_range q d s hP
 
 end
 

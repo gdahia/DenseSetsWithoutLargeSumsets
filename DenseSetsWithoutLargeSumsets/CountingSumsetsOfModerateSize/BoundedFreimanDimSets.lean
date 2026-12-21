@@ -15,32 +15,31 @@ import Mathlib.Tactic.Lemma
 /-!
 # Sets of natural numbers of bounded Freiman dimension
 
-This file counts the sets `X ⊆ [n] = {1, …, n}` of `t` elements with Freiman dimension at most
-`r`, as in the proof of Proposition 23 of Green, *Counting sets with small sumset, and the clique
-number of random Cayley graphs*. A Freiman isomorphism class of order `2` of such sets has at most
+This file counts the sets `X ⊆ [n] = {1, …, n}` of `t` elements with Freiman dimension at most `r`,
+as in the proof of Proposition 23 of Green, *Counting sets with small sumset, and the clique number
+of random Cayley graphs*. A Freiman isomorphism class of order `2` of such sets has at most
 `n ^ (r + 1)` members in `[n]`. By Lemma 11 of Green, applied in `ℚ`, the sets of `t` natural
 numbers lie in at most `t ^ (4 * t)` classes. By Proposition 18 of Green, those with
 `|X + X| ≤ s ≤ t ^ (31 / 30) / 2` lie in at most `(2 * e * s / t) ^ t * exp (t ^ (31 / 32))`
-classes, for `t ≥ 2 ^ 9000`. Green does not state these counts. They are used in Section 3 of
-*Dense sets without large sumsets* (Dahia, Marciano, Souza).
+classes, for `t ≥ 2 ^ 9000`. Green does not state these counts. They are used in Section 3 of *Dense
+sets without large sumsets* (Dahia, Marciano, Souza).
 
 ## Main definitions
 
-* `boundedFreimanDimSets n r t`: the sets `X ⊆ [n]` with `t` elements and Freiman dimension at
-  most `r`.
-* `smallSumsetFreimanDimSets n r s t`: the sets of `boundedFreimanDimSets n r t` with
-  `|X + X| ≤ s`.
+* `boundedFreimanDimSets n r t`: the sets `X ⊆ [n]` with `t` elements and Freiman dimension at most
+  `r`.
+* `smallSumsetFreimanDimSets n r s t`: the sets of `boundedFreimanDimSets n r t` with `|X + X| ≤ s`.
 
 ## Main statements
 
 * `card_boundedFreimanDimSets`: there are at most `n ^ (r + 1) * t ^ (4 * t)` sets in
   `boundedFreimanDimSets n r t`.
-* `smallSumsetFreimanDimSets_ncard_le`: if `t ≥ 2 ^ 9000` and `s ≤ t ^ (31 / 30) / 2`, there are
-  at most `n ^ (r + 1) * (2 * e * s / t) ^ t * exp (t ^ (31 / 32))` sets in
+* `ncard_smallSumsetFreimanDimSets_le`: if `t ≥ 2 ^ 9000` and `s ≤ t ^ (31 / 30) / 2`, there are at
+  most `n ^ (r + 1) * (2 * e * s / t) ^ t * exp (t ^ (31 / 32))` sets in
   `smallSumsetFreimanDimSets n r s t`.
 -/
 
-@[expose] public section
+public section
 
 namespace DenseSetsWithoutLargeSumsets
 
@@ -48,11 +47,11 @@ open Finset Real CountingSetsWithSmallSumset SumOfSetsInSeveralDimensions
 open scoped Pointwise
 
 /-- The sets `X ⊆ [n]` with `t` elements and Freiman dimension at most `r`. -/
-def boundedFreimanDimSets (n r t : ℕ) : Set (Finset ℕ) :=
+@[expose] def boundedFreimanDimSets (n r t : ℕ) : Set (Finset ℕ) :=
   {X : Finset ℕ | X ⊆ Icc 1 n ∧ #X = t ∧ freimanDim X ≤ r}
 
 /-- The sets `X` of `boundedFreimanDimSets n r t` with `|X + X| ≤ s`. -/
-def smallSumsetFreimanDimSets (n r s t : ℕ) : Set (Finset ℕ) :=
+@[expose] def smallSumsetFreimanDimSets (n r s t : ℕ) : Set (Finset ℕ) :=
   {X : Finset ℕ | X ⊆ Icc 1 n ∧ #X = t ∧ freimanDim X ≤ r ∧ #(X + X) ≤ s}
 
 /-- There are at most `n ^ (r + 1) * t ^ (4 * t)` sets `X ⊆ [n]` with `t` elements and Freiman
@@ -73,9 +72,8 @@ lemma card_boundedFreimanDimSets (n r : ℕ) {t : ℕ} (ht : 0 < t) :
 /-- Let `t ≥ 2 ^ 9000` and `s ≤ t ^ (31 / 30) / 2`. There are at most
 `n ^ (r + 1) * (2 * e * s / t) ^ t * exp (t ^ (31 / 32))` sets `X ⊆ [n]` with `|X| = t`,
 `freimanDim X ≤ r` and `|X + X| ≤ s`. -/
-lemma smallSumsetFreimanDimSets_ncard_le (n r s t : ℕ)
-    (ht : smallSumsetClassCountThreshold ≤ t)
-    (hs : s ≤ (t : ℝ) ^ ((31 : ℝ) / 30) / 2) :
+lemma ncard_smallSumsetFreimanDimSets_le (n r : ℕ) {s t : ℕ}
+    (ht : smallSumsetClassCountThreshold ≤ t) (hs : s ≤ (t : ℝ) ^ ((31 : ℝ) / 30) / 2) :
     (smallSumsetFreimanDimSets n r s t).ncard ≤
       n ^ (r + 1) * (2 * exp 1 * s / t) ^ t * exp (t ^ ((31 : ℝ) / 32)) := by
   have hm : ((2 * s : ℕ) : ℝ) ≤ (t : ℝ) ^ ((31 : ℝ) / 30) := by
@@ -88,11 +86,11 @@ lemma smallSumsetFreimanDimSets_ncard_le (n r s t : ℕ)
       {A : Finset ℕ | #A = t ∧ #(restrictedSumset A) ≤ 2 * s} := by
     rintro X ⟨-, hX, -, hXs⟩
     exact ⟨hX, (card_restrictedSumset_le_card_add X).trans (by grind)⟩
-  refine (Nat.cast_le.2 (ncard_le_card_mul_pow_of_representsFreimanIsoClasses (hrep.subset hsub)
-    fun X ⟨hXn, hX, hXr, _⟩ ↦ ⟨card_pos.1 (hX ▸ pos_of_smallSumsetClassCountThreshold_le ht),
-      hXn, hXr⟩)).trans ?_
+  grw [Nat.cast_le.2 (ncard_le_card_mul_pow_of_representsFreimanIsoClasses (hrep.subset hsub) fun X
+    ⟨hXn, hX, hXr, _⟩ ↦ ⟨card_pos.1 (hX ▸ pos_of_smallSumsetClassCountThreshold_le ht), hXn, hXr⟩)]
   rw [Nat.cast_mul, Nat.cast_pow, mul_comm, mul_assoc]
-  refine (mul_le_mul_of_nonneg_left hcard (by positivity)).trans_eq ?_
+  grw [hcard]
+  apply le_of_eq
   push_cast
   ring
 

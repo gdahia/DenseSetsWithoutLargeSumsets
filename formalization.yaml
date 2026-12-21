@@ -207,40 +207,41 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        One instruction to repeat the Palomar setup of the author's other repositories, to
-        move to their Lean version, to take Chang's theorem, the theorem of Bollobás, Leader
-        and Tiba and Ruzsa's bound from the repositories that now hold them, and to bring in
-        from the branches the statements and proofs about φ, including the bound of
-        Hernández and Hetzel. Then one instruction to move the bound of the dimension to
-        ChangFreimanRuzsa, to rewrite the modules written by Codex in the style of the
-        others, and to state the solution of the conjectures in Challenge.lean. The second
-        used one subagent for each group of files. Then two instructions to move Green's
-        Sections 3 and 4 to a repository of their own and the Freiman dimension to
-        SumOfSetsInSeveralDimensions. Then one instruction to take ChangFreimanRuzsa from
-        GitHub and to follow the author's Palomar conventions. Then one instruction to follow
-        the author's Palomar submission standards. Then one instruction to move here from
-        CountingSetsWithSmallSumset the counts of sets of natural numbers that Green does not
-        state, and to take CountingSetsWithSmallSumset from GitHub. Later, one instruction to
-        follow the author's Palomar submission standards, and a second in the same session to
-        state in Challenge.lean the finitary results of Hernández and Hetzel and the resolution
-        of the conjectures. Later, one instruction to follow the author's Palomar submission
-        standards, to stay on Lean v4.35.0 and to move to the latest compatible versions of the
-        dependencies, and then to keep in Challenge.lean the main theorems of the paper and the
-        results of Hernández and Hetzel needed for the questions of Kra, Moreira, Richter and
-        Robertson, in the form in which they were asked, with phi as its only definition. A
-        follow-up asked to name the definition φ, to state the bounds as intervals and whether
-        α and the threshold on n could be made explicit. Later, one instruction to state α and
-        the threshold on n in Challenge.lean as simple expressions in the parameters of the
-        statements, to prove in the library that these looser bounds suffice, and to confirm the
-        form in a scratch file first. Later, one instruction to name α and the threshold on n
-        alpha and n₀ in Challenge.lean and Solution.lean for readability, with a follow-up to
-        keep the descriptive names in the library and a second to write α instead of alpha.
-        Then one instruction to leave Theorem 1.3 out of Challenge.lean and Solution.lean.
-        Later, one instruction to restyle some of the proofs of ExplicitConstants.lean to the
-        author's standards, with a follow-up to refactor the remaining big proof. Later, one
-        instruction to move to the latest stable Lean toolchain and to the public versions of
-        the dependencies, with follow-ups that the maintainer would expose the constants of
-        LargeSumsetsFromMediumSizedSubsets and then that this was done.
+        Seventeen instructions in turn, several with follow-ups. The first asked the agent to
+        repeat the Palomar setup of the author's other repositories, to move to their Lean
+        version, to take Chang's theorem, the theorem of Bollobás, Leader and Tiba and Ruzsa's
+        bound from the repositories that now hold them, and to bring in from the branches the
+        statements and proofs about φ, including the bound of Hernández and Hetzel. The second
+        asked it to move the bound of the dimension to ChangFreimanRuzsa, to rewrite the modules
+        written by Codex in the style of the others and to state the solution of the conjectures
+        in Challenge.lean, for which it used one subagent for each group of files. The third
+        asked it to move Green's Sections 3 and 4 to a repository of their own, the fourth to
+        move the Freiman dimension to SumOfSetsInSeveralDimensions, and the fifth to take
+        ChangFreimanRuzsa from GitHub and to follow the author's Palomar conventions. The sixth
+        asked it to follow the author's Palomar submission standards, and the seventh to move
+        here from CountingSetsWithSmallSumset the counts of sets of natural numbers that Green
+        does not state and to take that repository from GitHub. The eighth asked again for the
+        submission standards, and the ninth, in the same session, to state in Challenge.lean the
+        finitary results of Hernández and Hetzel and the resolution of the conjectures. The
+        tenth asked it to follow the standards, to stay on Lean v4.35.0 and to move to the
+        latest compatible versions of the dependencies, and then to keep in Challenge.lean the
+        main theorems of the paper and the results of Hernández and Hetzel needed for the
+        questions of Kra, Moreira, Richter and Robertson, in the form in which they were asked,
+        with phi as its only definition; a follow-up asked to name the definition φ, to state
+        the bounds as intervals and whether α and the threshold on n could be made explicit. The
+        eleventh asked it to state α and the threshold on n in Challenge.lean as simple
+        expressions in the parameters of the statements, to prove in the library that these
+        looser bounds suffice, and to confirm the form in a scratch file first. The twelfth
+        asked it to name them α and n₀ in Challenge.lean and Solution.lean for readability, with
+        follow-ups to keep the descriptive names in the library and to write α instead of alpha.
+        The thirteenth asked it to leave Theorem 1.3 out of Challenge.lean and Solution.lean.
+        The fourteenth asked it to restyle some of the proofs of ExplicitConstants.lean to the
+        author's standards, with a follow-up to refactor the remaining big proof. The fifteenth
+        asked it to move to the latest stable Lean toolchain and to the public versions of the
+        dependencies, with follow-ups that the maintainer would expose the constants of
+        LargeSumsetsFromMediumSizedSubsets and then that this was done. The sixteenth asked it
+        to commit and push the result and to watch the CI, and the seventeenth to make the
+        project adhere to the author's Lean and Palomar submission standards.
   spend_usd: "not tracked"
   notes: >-
     The proofs up to commit 5f4b915 were written by Codex agents directed by Gabriel Dahia.
@@ -258,7 +259,7 @@ automation:
     statements of Challenge.lean, gave the statements of Challenge.lean and Solution.lean
     primed names, and minimized the imports. In a fourth session it moved Challenge.lean and
     Solution.lean to DenseSetsWithoutLargeSumsetsPalomar/, moved card_boundedFreimanDimSets
-    and smallSumsetFreimanDimSets_ncard_le here from CountingSetsWithSmallSumset, and moved
+    and ncard_smallSumsetFreimanDimSets_le here from CountingSetsWithSmallSumset, and moved
     to its public version on GitHub. Later, the agent stated in Challenge.lean Lemma 2.1,
     Theorem 3.1, Corollary 3.3, Lemma 4.1 and Corollary 4.3 of the paper, Theorem 1.3 with the
     random set distributed as setBernoulli, the forms of Corollary C of Hernández and Hetzel
@@ -290,8 +291,15 @@ automation:
     commits of the dependencies. It adapted the proofs to the progressions and the explicit
     Chang theorem of ChangFreimanRuzsa, which changes the exponent used for Chang's theorem in
     Lemma 2.1, and to the constants of LargeSumsetsFromMediumSizedSubsets, which the
-    maintainer exposed. The statements of Challenge.lean did not change.
-    Every proof is checked by Lean.
+    maintainer exposed. The statements of Challenge.lean did not change. It then committed and
+    pushed this work, and the build, metadata and comparator jobs of the CI passed. In the last
+    pass the agent brought the project to the author's standards. It renamed declarations and
+    files after the mathematics they contain, split the probability and explicit constants
+    modules and the longest proofs, made helpers private, made implicit the arguments that later
+    ones determine, removed unused lemmas and hypotheses, gave the library theorems that
+    Challenge.lean restates the form of its statements and revised the documentation. In
+    Challenge.lean it only dropped redundant casts, shortened the module docstring and reflowed
+    the comments. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
@@ -338,7 +346,7 @@ alignment:
         exists_dense_subset_forall_add_not_subset, with α and the threshold named
         explicitDensityExponent γ c and exp (explicitLogThreshold γ c), and, for all large n,
         eventually_forall_exists_dense_subset_without_large_sumsets and
-        dense_subset_without_large_sumsets in
+        eventually_exists_dense_subset_without_large_sumsets in
         DenseSetsWithoutLargeSumsets.DenseSubsetsWithoutLargeSumsets.
     - source: "Dense sets without large sumsets, Corollary 1.2"
       lean: "DenseSetsWithoutLargeSumsets.phi_div_log_mem_Icc'"
