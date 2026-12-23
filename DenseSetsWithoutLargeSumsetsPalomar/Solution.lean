@@ -32,11 +32,11 @@ densities `δ` above `n ^ (-α)`. -/
 @[expose] noncomputable def α (γ c : ℝ) : ℝ := γ / exp (exp (10 ^ 4 / c))
 
 /-- The threshold `n₀ = exp (exp (10 ^ 5 / c) / (γ * T) ^ 16)` of Theorem 1.1 and Corollary 1.2,
-where `T` is the triangle removal constant `triangleRemovalBound (γ ^ 2 / exp (3 * 10 ^ 4 / c))`:
+where `T` is the triangle removal constant `triangleRemovalBound (γ ^ 300 / exp (2 * 10 ^ 5 / c))`:
 they hold for every `n ≥ n₀`. -/
 @[expose] noncomputable def n₀ (γ c : ℝ) : ℝ :=
   exp (exp (10 ^ 5 / c) /
-    (γ * SimpleGraph.triangleRemovalBound (γ ^ 2 / exp (3 * 10 ^ 4 / c))) ^ 16)
+    (γ * SimpleGraph.triangleRemovalBound (γ ^ 300 / exp (2 * 10 ^ 5 / c))) ^ 16)
 
 /-!
 ### Dense sets without large sumsets

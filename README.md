@@ -32,7 +32,7 @@ $$\alpha = \frac{\gamma}{\exp(\exp(10^4 / c))}, \qquad
 n_0 = \exp\left(\frac{\exp(10^5 / c)}{(\gamma T)^{16}}\right),$$
 
 and $T$ is the constant `SimpleGraph.triangleRemovalBound` of the triangle removal lemma in Mathlib
-at $\gamma^2 / \exp(3 \cdot 10^4 / c)$.
+at $\gamma^{300} / \exp(2 \cdot 10^5 / c)$.
 
 **Theorem 2** (`phi_div_log_mem_Icc'`). Let $\gamma$, $c$, $\alpha$ and $n_0$ be as in Theorem 1. If
 $n \ge n_0$ and $n^{-\alpha} \le \delta \le 1 - c$, then
@@ -73,7 +73,6 @@ proves them from the library.
 | `RandomSetContainsNoSmallSumset/` | Small sumsets (Section 2 of the paper) |
 | `CountingSumsetsOfModerateSize/` | Moderate sumsets (Section 3) |
 | `SimpleBoundForVeryLargeSumsets.lean` | Very large sumsets (Section 4) |
-| `Combinatorics/SimpleGraph/TriangleRemovalBound.lean` | Monotonicity of the triangle removal constant of Mathlib, up to a factor $3/4$ |
 | `ExplicitConstants/` | Bounds on the exponent and the threshold on $n$ of Theorems 1.1 and 1.3 by explicit expressions in $\gamma$ and $c$ |
 | `DenseSubsetsWithoutLargeSumsets.lean` | Theorems 1.1 and 1.3 |
 | `Combinatorics/SimpleGraph/BipartiteRel.lean` | A relation with more than `zarankiewicz` pairs contains a rectangle |
@@ -87,7 +86,8 @@ scope, and the use of AI coding agents.
 ## Build
 
 The Lean, Mathlib, ChangFreimanRuzsa, SumOfSetsInSeveralDimensions,
-LargeSumsetsFromMediumSizedSubsets and CountingSetsWithSmallSumset versions are pinned in
+LargeSumsetsFromMediumSizedSubsets, LargeSumsetsFromSmallSubsets and CountingSetsWithSmallSumset
+versions are pinned in
 `lean-toolchain`, `lakefile.toml` and `lake-manifest.json`. Lean and Mathlib are at `v4.37.1`. The
 Mathlib commit differs from the one that Tau Ceti `v4.37.0` pins only in its `lean-toolchain`.
 

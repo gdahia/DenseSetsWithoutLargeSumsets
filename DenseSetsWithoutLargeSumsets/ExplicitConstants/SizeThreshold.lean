@@ -262,7 +262,7 @@ private lemma mediumSubsetConstant_add_changExponent_le (hγ : 0 < γ) (hγ' : �
     (hc' : c < 1) :
     mediumSubsetConstant (moderateSumsetGapConstant (1 + γ) c) γ +
         changExponent (moderateSumsetGapConstant (1 + γ) c) ≤
-      2 * 10 ^ 12 * exp (8200 / c) / (γ * explicitRemovalConstant γ c) ^ 2 := by
+      201 * exp (8200 / c) / explicitRemovalConstant γ c ^ 4 := by
   have hT := explicitRemovalConstant_pos (c := c) hγ
   have hC : moderateSumsetGapConstant (1 + γ) c ^ 2 ≤ exp (8200 / c) := by
     grw [sq_le_exp_two_mul (by linarith [two_le_moderateSumsetGapConstant hγ hγ' hc hc'])
@@ -271,36 +271,34 @@ private lemma mediumSubsetConstant_add_changExponent_le (hγ : 0 < γ) (hγ' : �
     norm_num
   have hB := mediumSubsetConstant_le hγ hγ' hc hc'
   rw [le_div_iff₀ (by positivity)] at hB ⊢
-  linarith [changExponent_le hγ hγ' hc hc', exp_pos (8200 / c),
+  linarith [changExponent_le hγ hγ' hc hc',
     mul_le_of_le_one_right (changExponent_nonneg (C := moderateSumsetGapConstant (1 + γ) c)
         (by linarith [two_le_moderateSumsetGapConstant hγ hγ' hc hc']))
-      (pow_le_one₀ (by positivity) (mul_explicitRemovalConstant_le_one hγ hγ' hc) (n := 2))]
+      (pow_le_one₀ hT.le (explicitRemovalConstant_le_one hγ hγ' hc) (n := 4))]
 
 /-- The scale `smallSumsetGapScale C γ c` for `C = moderateSumsetGapConstant (1 + γ) c` is at most
-`2 * 10 ^ 12 * exp (8201 / c) / (γ * T) ^ 3`, where `T = explicitRemovalConstant γ c`. -/
+`201 * exp (8201 / c) / (γ * T ^ 4)`, where `T = explicitRemovalConstant γ c`. -/
 private lemma smallSumsetGapScale_le (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c) (hc' : c < 1) :
     smallSumsetGapScale (moderateSumsetGapConstant (1 + γ) c) γ c ≤
-      2 * 10 ^ 12 * exp (8201 / c) / (γ * explicitRemovalConstant γ c) ^ 3 := by
+      201 * exp (8201 / c) / (γ * explicitRemovalConstant γ c ^ 4) := by
   have hT := explicitRemovalConstant_pos (c := c) hγ
   calc smallSumsetGapScale (moderateSumsetGapConstant (1 + γ) c) γ c =
         (mediumSubsetConstant (moderateSumsetGapConstant (1 + γ) c) γ +
           changExponent (moderateSumsetGapConstant (1 + γ) c)) * (1 / γ) * (1 / c) := by
         rw [smallSumsetGapScale]
         ring
-    _ ≤ 2 * 10 ^ 12 * exp (8200 / c) / (γ * explicitRemovalConstant γ c) ^ 2 *
-        (1 / (γ * explicitRemovalConstant γ c)) * exp (1 / c) :=
-        mul_le_mul (mul_le_mul (mediumSubsetConstant_add_changExponent_le hγ hγ' hc hc')
-          (one_div_le_one_div_of_le (by positivity)
-            (mul_le_of_le_one_right hγ.le (explicitRemovalConstant_le_one hγ hγ' hc)))
-          (by positivity) (by positivity)) (le_exp_self _) (by positivity) (by positivity)
-    _ = 2 * 10 ^ 12 * exp (8201 / c) / (γ * explicitRemovalConstant γ c) ^ 3 := by
+    _ ≤ 201 * exp (8200 / c) / explicitRemovalConstant γ c ^ 4 * (1 / γ) * exp (1 / c) :=
+        mul_le_mul (mul_le_mul_of_nonneg_right
+          (mediumSubsetConstant_add_changExponent_le hγ hγ' hc hc') (by positivity))
+          (le_exp_self _) (by positivity) (by positivity)
+    _ = 201 * exp (8201 / c) / (γ * explicitRemovalConstant γ c ^ 4) := by
         rw [(by ring : (8201 : ℝ) / c = 8200 / c + 1 / c), exp_add]
         ring
 
-/-- `16 * 10 ^ 60 * exp (8201 / c) ^ 4 < exp (10 ^ 5 / c)` for `0 < c < 1`. -/
+/-- `10 ^ 12 * 201 ^ 4 * exp (8201 / c) ^ 4 < exp (10 ^ 5 / c)` for `0 < c < 1`. -/
 private lemma mul_exp_pow_lt (hc : 0 < c) (hc' : c < 1) :
-    16 * 10 ^ 60 * exp (8201 / c) ^ 4 < exp (10 ^ 5 / c) := by
-  calc 16 * 10 ^ 60 * exp (8201 / c) ^ 4 ≤ 2 ^ 204 * exp (8201 / c) ^ 4 := by
+    10 ^ 12 * 201 ^ 4 * exp (8201 / c) ^ 4 < exp (10 ^ 5 / c) := by
+  calc 10 ^ 12 * 201 ^ 4 * exp (8201 / c) ^ 4 ≤ 2 ^ 204 * exp (8201 / c) ^ 4 := by
         gcongr
         norm_num
     _ ≤ exp ((204 : ℕ) / c) * exp (8201 / c) ^ 4 := by grw [two_pow_le_exp_div 204 hc hc']
@@ -334,21 +332,24 @@ lemma smallSumsetGapThreshold_lt_exp_explicitLogThreshold (hγ : 0 < γ) (hγ' :
     smallSumsetGapThreshold (moderateSumsetGapConstant (1 + γ) c) γ c <
       exp (explicitLogThreshold γ c) := by
   have hC := two_le_moderateSumsetGapConstant hγ hγ' hc hc'
-  have hD : 0 < γ * explicitRemovalConstant γ c := mul_pos hγ (explicitRemovalConstant_pos hγ)
+  have hT := explicitRemovalConstant_pos (c := c) hγ
   grw [smallSumsetGapThreshold_le (by linarith) hγ hγ' hc hc', exp_lt_exp]
   calc 10 ^ 12 * smallSumsetGapScale (moderateSumsetGapConstant (1 + γ) c) γ c ^ 4
-      ≤ 10 ^ 12 * (2 * 10 ^ 12 * exp (8201 / c) / (γ * explicitRemovalConstant γ c) ^ 3) ^ 4 :=
+      ≤ 10 ^ 12 * (201 * exp (8201 / c) / (γ * explicitRemovalConstant γ c ^ 4)) ^ 4 :=
         mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (zero_le_one.trans
           (one_le_smallSumsetGapScale (by linarith) hγ hγ' hc hc'))
             (smallSumsetGapScale_le hγ hγ' hc hc') 4)
           (by norm_num)
-    _ = 16 * 10 ^ 60 * exp (8201 / c) ^ 4 / (γ * explicitRemovalConstant γ c) ^ 12 := by ring
-    _ < exp (10 ^ 5 / c) / (γ * explicitRemovalConstant γ c) ^ 12 := by
+    _ = 10 ^ 12 * 201 ^ 4 * exp (8201 / c) ^ 4 / (γ ^ 4 * explicitRemovalConstant γ c ^ 16) := by
+        ring
+    _ < exp (10 ^ 5 / c) / (γ ^ 4 * explicitRemovalConstant γ c ^ 16) := by
         gcongr
         exact mul_exp_pow_lt hc hc'
-    _ ≤ explicitLogThreshold γ c :=
-        div_le_div_of_nonneg_left (exp_pos _).le (by positivity)
-          (pow_le_pow_of_le_one hD.le (mul_explicitRemovalConstant_le_one hγ hγ' hc) (by norm_num))
+    _ ≤ explicitLogThreshold γ c := by
+        rw [explicitLogThreshold, mul_pow]
+        exact div_le_div_of_nonneg_left (exp_pos _).le (by positivity)
+          (mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one hγ.le hγ' (by norm_num))
+            (by positivity))
 
 private lemma rpow_densityCoefficient_le_exp (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c)
     (hc' : c < 1) :

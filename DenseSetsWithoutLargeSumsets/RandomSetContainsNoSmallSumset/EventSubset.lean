@@ -7,6 +7,7 @@ module
 
 public import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.CountingBase
 public import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.WitnessPairs
+import LargeSumsetsFromMediumSizedSubsets.AddCommGroup
 import DenseSetsWithoutLargeSumsets.RandomSetContainsNoSmallSumset.LargeSubsetsGAP
 import Mathlib.Tactic.Lemma
 
@@ -129,7 +130,7 @@ lemma pairSumsetIsSubset_event_subset_zmodGAPPreimageDimSmallWitnessPairs {γ C 
   have hk := pairCardThreshold_pos_of_lower_density hγ_pos hn hδ_lower hδ_upper
   obtain ⟨A'', hA''A, B'', hB''B, A', hA'A'', B', hB'B'', hA''card, hB''card, hA'card, hB'card,
       hsum⟩ :=
-    exists_subset_card_le_mul_sqrt_min_le_card_add (σ := 2 * C) (ε := ε γ) (by positivity)
+    exists_subset_card_le_mul_sqrt_min_le_card_add (K := 2 * C) (ε := ε γ) (by positivity)
       (ε_pos hγ_pos) (natCastImage_nonempty_of_card_eq hAcard hk)
       (natCastImage_nonempty_of_card_eq hBcard hk)
   obtain ⟨P, hP, hdim₁, hA₀P, hB₀P, hlower⟩ :=

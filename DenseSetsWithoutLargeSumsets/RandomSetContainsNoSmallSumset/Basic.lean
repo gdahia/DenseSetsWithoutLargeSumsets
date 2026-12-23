@@ -7,7 +7,7 @@ module
 
 public import ChangFreimanRuzsa.Covering.Container
 public import DenseSetsWithoutLargeSumsets.SumsetEvents
-public import LargeSumsetsFromMediumSizedSubsets.AddCommGroup
+public import LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets.Constant
 import Mathlib.Tactic.Lemma
 
 /-!
@@ -23,7 +23,7 @@ constant `C` and an error `γ`, moves the problem from `[n]` to `ZMod q` for a p
 * `changSizeExponent`: the exponent in the size bound of Chang's theorem.
 * `ε`: the error `ε = γ / (4 * (γ + 2))`.
 * `κ`: the doubling constant `κ = 6 * C ^ 2` given to Chang's theorem.
-* `mediumSubsetConstant`: the constant of the Bollobás–Leader–Tiba theorem for `σ = 2 * C` and `ε`.
+* `mediumSubsetConstant`: the constant of the Bollobás–Leader–Tiba theorem for `K = 2 * C` and `ε`.
 * `smallSumsetConstant`: the maximum of the constant of Chang's theorem and
   `4 * mediumSubsetConstant`.
 * `smallSumsetDensityExponent`: the exponent `α`.
@@ -56,10 +56,10 @@ theorem gives for a set of size at most `k` and doubling at most `κ`. -/
 /-- The exponent of Chang's theorem for doubling `κ C`. -/
 @[expose] def changExponent (C : ℝ) : ℝ := changSizeExponent (κ C)
 
-/-- The constant of the Bollobás–Leader–Tiba theorem, in its deterministic form, for `σ = 2 * C` and
+/-- The constant of the Bollobás–Leader–Tiba theorem, in its deterministic form, for `K = 2 * C` and
 the error `ε γ`. -/
 @[expose] def mediumSubsetConstant (C γ : ℝ) : ℝ :=
-  8 * (max 1 (MediumSizedSubsets.c (2 * C) (ε γ)) + 2 * C + 1) ^ 2
+  8 * (MediumSizedSubsets.c (2 * C) (ε γ) + 2 * C + 1) ^ 2
 
 /-- The maximum of `exp (changExponent C)` and `4 * mediumSubsetConstant C γ`. -/
 @[expose] def smallSumsetConstant (C γ : ℝ) :
@@ -68,7 +68,7 @@ the error `ε γ`. -/
 lemma one_le_mediumSubsetConstant {C : ℝ} (hC : 0 < 2 * C) (γ : ℝ) :
     1 ≤ mediumSubsetConstant C γ := by
   rw [mediumSubsetConstant]
-  nlinarith [le_max_left 1 (MediumSizedSubsets.c (2 * C) (ε γ))]
+  nlinarith [(MediumSizedSubsets.c (2 * C) (ε γ)).cast_nonneg (α := ℝ)]
 
 lemma mediumSubsetConstant_le_smallSumsetConstant {C : ℝ} (hC : 0 < 2 * C) (γ : ℝ) :
     mediumSubsetConstant C γ ≤ smallSumsetConstant C γ := by

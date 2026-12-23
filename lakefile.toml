@@ -25,7 +25,13 @@ rev = "da628e51daae8e69d9b9801f6fac2e7d82350d18"
 [[require]]
 name = "LargeSumsetsFromMediumSizedSubsets"
 git = "https://github.com/gdahia/LargeSumsetsFromMediumSizedSubsets"
-rev = "0cf71d18c05203b4cbad8a9d1669a64f39499795"
+rev = "8ced150627810af53ae4c5723cf00d0ad1029eee"
+
+# Monotonicity and size of the triangle removal bound.
+[[require]]
+name = "LargeSumsetsFromSmallSubsets"
+git = "https://github.com/gdahia/LargeSumsetsFromSmallSubsets"
+rev = "1703089e24d1b1438f609c85a4e89263c0cd0e8f"
 
 # Source of Ruzsa's lower bound for sumsets in several dimensions.
 [[require]]

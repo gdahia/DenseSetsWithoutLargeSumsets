@@ -20,10 +20,10 @@ expressions in `γ` and `c` that bound them:
 
 * the exponent `α = γ / exp (exp (10 ^ 4 / c))`;
 * the threshold `exp (exp (10 ^ 5 / c) / (γ * T) ^ 16)`, where `T` is the triangle removal constant
-  `triangleRemovalBound (γ ^ 2 / exp (3 * 10 ^ 4 / c))` of Mathlib.
+  `triangleRemovalBound (γ ^ 300 / exp (2 * 10 ^ 5 / c))` of Mathlib.
 
-The constant of Bollobás, Leader and Tiba comes from the arithmetic removal lemma, so the threshold
-has to involve the triangle removal constant, which is of tower type.
+The constant of Bollobás, Leader and Tiba is defined through the triangle removal constant, so the
+threshold has to involve it, and it is of tower type.
 
 ## Main definitions
 
@@ -50,10 +50,10 @@ variable {γ c : ℝ}
 Corollary 1.2. -/
 @[expose] def explicitDensityExponent (γ c : ℝ) : ℝ := γ / exp (exp (10 ^ 4 / c))
 
-/-- The triangle removal constant `triangleRemovalBound (γ ^ 2 / exp (3 * 10 ^ 4 / c))`, which
+/-- The triangle removal constant `triangleRemovalBound (γ ^ 300 / exp (2 * 10 ^ 5 / c))`, which
 bounds the constant of Bollobás, Leader and Tiba. -/
 @[expose] def explicitRemovalConstant (γ c : ℝ) : ℝ :=
-  SimpleGraph.triangleRemovalBound (γ ^ 2 / exp (3 * 10 ^ 4 / c))
+  SimpleGraph.triangleRemovalBound (γ ^ 300 / exp (2 * 10 ^ 5 / c))
 
 /-- The logarithm `exp (10 ^ 5 / c) / (γ * T) ^ 16` of the threshold on `n`, where
 `T = explicitRemovalConstant γ c`. -/
