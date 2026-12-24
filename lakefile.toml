@@ -13,7 +13,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "CountingSetsWithSmallSumset"
 git = "https://github.com/gdahia/CountingSetsWithSmallSumset"
-rev = "9d8679800682e69abd5e95a2ad3150145a91207b"
+rev = "e67ff6557b48a9cc516d811f1dba6f38ea455187"
 
 # Source of Chang's theorem in `ZMod q`. It brings in APAP and Tau Ceti.
 [[require]]
