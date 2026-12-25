@@ -98,8 +98,8 @@ scope, and the use of AI coding agents.
 The Lean, Mathlib, ChangFreimanRuzsa, SumOfSetsInSeveralDimensions,
 LargeSumsetsFromMediumSizedSubsets, LargeSumsetsFromSmallSubsets and CountingSetsWithSmallSumset
 versions are pinned in
-`lean-toolchain`, `lakefile.toml` and `lake-manifest.json`. Lean and Mathlib are at `v4.37.1`. The
-Mathlib commit differs from the one that Tau Ceti `v4.37.0` pins only in its `lean-toolchain`.
+`lean-toolchain`, `lakefile.toml` and `lake-manifest.json`. Lean and Mathlib are at `v4.37.0`, and
+Mathlib is at the commit that Tau Ceti `v4.37.0` pins.
 
 ```sh
 lake exe cache get

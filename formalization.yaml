@@ -328,7 +328,9 @@ automation:
     Mathlib nor Tau Ceti. After the maintainer asked for the explicit bound instead, it stated
     Theorem 1.3 by that bound in Challenge.lean and Solution.lean and gave the library theorem
     the form of that statement. Once the maintainer had reviewed the statements, it recorded the
-    review and committed the work. Every proof is checked by Lean.
+    review and committed the work. After Palomar reported that the submitted manifest replaced
+    the Mathlib commit pinned by Tau Ceti, the agent returned Mathlib to that commit and Lean to
+    v4.37.0. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
