@@ -6,13 +6,14 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Probability.Distributions.SetBernoulli
 
 /-!
 # Dense sets without large sumsets
 
-Theorem 1.1 and Corollary 1.2 of Dahia, Marciano and Souza, *Dense sets without large sumsets*,
-arXiv:2607.15269. Corollary C of Hernández and Hetzel, *On growth rates of infinite and finite
-sumsets*, arXiv:2606.07310. Conjecture 4.10 and Question 4.12 of Kra, Moreira, Richter and
+Theorem 1.1, Corollary 1.2 and Theorem 1.3 of Dahia, Marciano and Souza, *Dense sets without large
+sumsets*, arXiv:2607.15269. Corollary C of Hernández and Hetzel, *On growth rates of infinite and
+finite sumsets*, arXiv:2606.07310. Conjecture 4.10 and Question 4.12 of Kra, Moreira, Richter and
 Robertson, *Problems on infinite sumset configurations in the integers and beyond*, Bull. Amer.
 Math. Soc. 62 (2025), 537–574. The proofs are in `Solution.lean`.
 -/
@@ -59,9 +60,24 @@ theorem exists_dense_subset_forall_add_not_subset' {γ c : ℝ} (hγ : γ ∈ Se
 
 /-- **Corollary 1.2.** Let `0 < γ ≤ 1` and `0 < c < 1`. For every `n ≥ n₀ γ c` and every `δ` with
 `n ^ (-α γ c) ≤ δ ≤ 1 - c`, `(1 - γ) / log (1 / δ) ≤ φ(δ, n) / log n ≤ (3 + γ) / log (1 / δ)`. -/
-theorem phi_div_log_mem_Icc' {γ c : ℝ} (hγ : γ ∈ Set.Ioc 0 1) (hc : c ∈ Set.Ioo 0 1) {n : ℕ}
+theorem φ_div_log_mem_Icc' {γ c : ℝ} (hγ : γ ∈ Set.Ioc 0 1) (hc : c ∈ Set.Ioo 0 1) {n : ℕ}
     (hn : n₀ γ c ≤ n) {δ : unitInterval} (hδ : (δ : ℝ) ∈ Set.Icc ((n : ℝ) ^ (-α γ c)) (1 - c)) :
     φ δ n / log n ∈ Set.Icc ((1 - γ) / log (1 / δ)) ((3 + γ) / log (1 / δ)) :=
+  sorry
+
+/-- **Theorem 1.3.** Let `0 < γ ≤ 1` and `0 < c < 1`, let `n ≥ n₀ γ c`, let
+`n ^ (-α γ c) < δ ≤ 1 - c` and let `S` be a random subset of `[n]` that contains each element
+independently with probability `δ`. With high probability, `S` contains no sumset `A + B` with
+`A, B ⊆ [n]` and `|A|, |B| ≥ k = ⌈(3 + γ) * log n / log (1 / δ)⌉`: it contains one with probability
+at most `4 * k ^ 2 / n ^ (γ / (8 * (γ + 3)))`. -/
+theorem setBernoulli_real_exists_add_subset_le' {γ c : ℝ} (hγ : γ ∈ Set.Ioc 0 1)
+    (hc : c ∈ Set.Ioo 0 1) {n : ℕ} (hn : n₀ γ c ≤ n) {δ : unitInterval}
+    (hδ : (δ : ℝ) ∈ Set.Ioc ((n : ℝ) ^ (-α γ c)) (1 - c)) :
+    (ProbabilityTheory.setBernoulli (Set.Icc 1 n) δ).real
+        {S | ∃ A ⊆ Finset.Icc 1 n, ∃ B ⊆ Finset.Icc 1 n,
+          ⌈(3 + γ) * log n / log (1 / δ)⌉₊ ≤ #A ∧ ⌈(3 + γ) * log n / log (1 / δ)⌉₊ ≤ #B ∧
+            ↑(A + B) ⊆ S} ≤
+      4 * ⌈(3 + γ) * log n / log (1 / δ)⌉₊ ^ 2 / n ^ (γ / (8 * (γ + 3))) :=
   sorry
 
 /-!
@@ -70,7 +86,7 @@ theorem phi_div_log_mem_Icc' {γ c : ℝ} (hγ : γ ∈ Set.Ioc 0 1) (hc : c ∈
 
 /-- **Corollary C of Hernández and Hetzel.** For fixed `0 < δ < 1`,
 `1 / log (1 / δ) ≤ liminf φ(δ, N) / log N`. -/
-theorem one_div_log_one_div_le_liminf_phi_div_log' {δ : unitInterval} (hδ : δ ∈ Set.Ioo 0 1) :
+theorem one_div_log_one_div_le_liminf_φ_div_log' {δ : unitInterval} (hδ : δ ∈ Set.Ioo 0 1) :
     1 / log (1 / δ) ≤ liminf (fun N : ℕ ↦ φ δ N / log N) atTop :=
   sorry
 
@@ -82,7 +98,7 @@ theorem one_div_log_one_div_le_liminf_phi_div_log' {δ : unitInterval} (hδ : δ
 `limsup φ(δ, N) / log N < ∞` and `liminf φ(δ, N) / log N > 0`, with both limits taken in the
 extended reals. The conjecture is stated for every `δ > 0`; it fails for `δ = 1`, where
 `φ(1, N) = N / 2`. -/
-theorem limsup_phi_div_log_lt_top_and_liminf_phi_div_log_pos' {δ : unitInterval}
+theorem limsup_φ_div_log_lt_top_and_liminf_φ_div_log_pos' {δ : unitInterval}
     (hδ : δ ∈ Set.Ioo 0 1) :
     limsup (fun N : ℕ ↦ ((φ δ N / log N : ℝ) : EReal)) atTop < ⊤ ∧
       0 < liminf (fun N : ℕ ↦ ((φ δ N / log N : ℝ) : EReal)) atTop :=
@@ -91,7 +107,7 @@ theorem limsup_phi_div_log_lt_top_and_liminf_phi_div_log_pos' {δ : unitInterval
 /-- **Question 4.12 of Kra, Moreira, Richter and Robertson** asks whether
 `liminf φ(δ_N, N) / log N > 0` for some sequence `δ_N → 0`. It is not: the limit inferior is `0` for
 every sequence `δ_N → 0`. -/
-theorem liminf_phi_div_log_eq_zero' (δ : ℕ → unitInterval)
+theorem liminf_φ_div_log_eq_zero' (δ : ℕ → unitInterval)
     (hδ : Tendsto (fun N : ℕ ↦ (δ N : ℝ)) atTop (nhds 0)) :
     liminf (fun N : ℕ ↦ φ (δ N) N / log N) atTop = 0 :=
   sorry

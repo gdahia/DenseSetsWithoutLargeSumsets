@@ -42,8 +42,10 @@ no sumset `A + B` with `|A|, |B| ≥ k`.
 * `exists_dense_subset_forall_add_not_subset`: Theorem 1.1 for every
   `n ≥ exp (explicitLogThreshold γ c)` and every `δ` with
   `n ^ (-explicitDensityExponent γ c) < δ ≤ 1 - c`.
-* `setBernoulli_real_pairEvent_le`: Theorem 1.3 for the same `n` and `δ`, with the random set
-  distributed as `setBernoulli (Set.Icc 1 n) δ`.
+* `setBernoulli_real_exists_add_subset_le`: Theorem 1.3 for the same `n` and `δ`, with the random
+  set distributed as `setBernoulli (Set.Icc 1 n) δ`.
+* `tendsto_setBernoulli_exists_add_subset_nhds_zero`: Theorem 1.3 as a limit, along a sequence of
+  densities.
 -/
 
 public section
@@ -389,19 +391,60 @@ theorem exists_dense_subset_forall_add_not_subset {γ c : ℝ} (hγ : γ ∈ Set
     (by linarith [explicitDensityExponent_pos (c := c) hγ]) hn hδ hδ'
   exact ⟨S, hS, hcard, fun A hA B hB hA' hB' hAB ↦ hfree ⟨A, B, hA, hB, hA', hB', hAB⟩⟩
 
+/-- A random subset of `[n]` contains a sumset `A + B` with `A, B ⊆ [n]` and `|A|, |B| ≥ k` with
+probability at most that of satisfying `pairEvent n k` as a finset. -/
+private lemma setBernoulli_real_le_binomialFinsetSubset_real_pairEvent {n k : ℕ}
+    (δ : unitInterval) :
+    (ProbabilityTheory.setBernoulli (Set.Icc 1 n) δ).real
+        {S | ∃ A ⊆ Finset.Icc 1 n, ∃ B ⊆ Finset.Icc 1 n, k ≤ #A ∧ k ≤ #B ∧ ↑(A + B) ⊆ S} ≤
+      (binomialFinsetSubset (Set.Icc 1 n) δ).real {S | pairEvent n k S} := by
+  rw [binomialFinsetSubset_real_eq_image (Set.finite_Icc 1 n)]
+  refine ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae ?_)
+  filter_upwards [ProbabilityTheory.setBernoulli_ae_subset] with S hS
+  rintro ⟨A, hA, B, hB, hAk, hBk, hAB⟩
+  lift S to Finset ℕ using (Set.finite_Icc 1 n).subset hS
+  exact ⟨S, ⟨A, B, hA, hB, hAk, hBk, mod_cast hAB⟩, rfl⟩
+
 /-- **Theorem 1.3.** Let `0 < γ ≤ 1` and `0 < c < 1`, let `n ≥ exp (explicitLogThreshold γ c)`, let
 `n ^ (-explicitDensityExponent γ c) < δ ≤ 1 - c` and let `k = ⌈(3 + γ) * log n / log (1 / δ)⌉`. The
 `δ`-random subset of `[n]` contains a sumset `A + B` with `A, B ⊆ [n]` and `|A|, |B| ≥ k` with
 probability at most `4 * k ^ 2 / n ^ (γ / (8 * (γ + 3)))`. -/
-theorem setBernoulli_real_pairEvent_le {γ c : ℝ} (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc : 0 < c)
-    (hc' : c < 1) {n : ℕ} (hn : exp (explicitLogThreshold γ c) ≤ n) {δ : unitInterval}
-    (hδ : (n : ℝ) ^ (-explicitDensityExponent γ c) < δ) (hδ' : δ ≤ 1 - c) :
+theorem setBernoulli_real_exists_add_subset_le {γ c : ℝ} (hγ : γ ∈ Set.Ioc 0 1)
+    (hc : c ∈ Set.Ioo 0 1) {n : ℕ} (hn : exp (explicitLogThreshold γ c) ≤ n) {δ : unitInterval}
+    (hδ : (δ : ℝ) ∈ Set.Ioc ((n : ℝ) ^ (-explicitDensityExponent γ c)) (1 - c)) :
     (ProbabilityTheory.setBernoulli (Set.Icc 1 n) δ).real
-        ((↑) '' {S : Finset ℕ | pairEvent n (pairCardThreshold (3 + γ) n δ) S}) ≤
-      4 * pairCardThreshold (3 + γ) n δ ^ 2 / n ^ (γ / (8 * (γ + 3))) := by
-  rw [← binomialFinsetSubset_real_eq_image (Set.finite_Icc 1 n)]
+        {S | ∃ A ⊆ Finset.Icc 1 n, ∃ B ⊆ Finset.Icc 1 n,
+          ⌈(3 + γ) * log n / log (1 / δ)⌉₊ ≤ #A ∧ ⌈(3 + γ) * log n / log (1 / δ)⌉₊ ≤ #B ∧
+            ↑(A + B) ⊆ S} ≤
+      4 * ⌈(3 + γ) * log n / log (1 / δ)⌉₊ ^ 2 / n ^ (γ / (8 * (γ + 3))) := by
+  obtain ⟨hγ, hγ'⟩ := hγ
+  obtain ⟨hc, hc'⟩ := hc
+  obtain ⟨hδ, hδ'⟩ := hδ
+  grw [setBernoulli_real_le_binomialFinsetSubset_real_pairEvent]
   exact measureReal_pairEvent_le_of_exp_explicitLogThreshold_le hγ hγ' hc hc'
     (by linarith [explicitDensityExponent_pos (c := c) hγ]) hn hδ hδ'
+
+/-- **Theorem 1.3.** Let `0 < γ ≤ 1`, `0 < c < 1` and
+`n ^ (-explicitDensityExponent γ c) < δ n ≤ 1 - c` for all large `n`. With high probability, the
+`δ n`-random subset of `[n]` contains no sumset `A + B` with `A, B ⊆ [n]` and
+`|A|, |B| ≥ (3 + γ) * log n / log (1 / δ n)`. -/
+theorem tendsto_setBernoulli_exists_add_subset_nhds_zero {γ c : ℝ} (hγ : γ ∈ Set.Ioc 0 1)
+    (hc : c ∈ Set.Ioo 0 1) (δ : ℕ → unitInterval)
+    (hδ : ∀ᶠ n : ℕ in atTop,
+      (δ n : ℝ) ∈ Set.Ioc ((n : ℝ) ^ (-explicitDensityExponent γ c)) (1 - c)) :
+    Tendsto (fun n : ℕ ↦ ProbabilityTheory.setBernoulli (Set.Icc 1 n) (δ n)
+      {S | ∃ A ⊆ Finset.Icc 1 n, ∃ B ⊆ Finset.Icc 1 n,
+        ⌈(3 + γ) * log n / log (1 / δ n)⌉₊ ≤ #A ∧ ⌈(3 + γ) * log n / log (1 / δ n)⌉₊ ≤ #B ∧
+          ↑(A + B) ⊆ S}) atTop (nhds 0) := by
+  rw [← ENNReal.tendsto_toReal_zero_iff fun _ ↦ measure_ne_top _ _]
+  refine tendsto_order.2 ⟨?_, ?_⟩
+  · intro a ha
+    exact .of_forall fun _ ↦ ha.trans_le ENNReal.toReal_nonneg
+  intro ε hε
+  filter_upwards [hδ, eventually_four_mul_pairCardThreshold_sq_div_lt hγ.1 hc.1 hc.2 hε,
+    eventually_ge_atTop ⌈exp (explicitLogThreshold γ c)⌉₊] with n hδn hlt hn
+  exact (setBernoulli_real_exists_add_subset_le hγ hc (Nat.le_of_ceil_le hn) hδn).trans_lt
+    (hlt (δ n) hδn.1 hδn.2)
 
 end
 

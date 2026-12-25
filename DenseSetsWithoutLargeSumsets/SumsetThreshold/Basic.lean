@@ -25,7 +25,7 @@ downwards and is bounded by `N`, so it has a largest element.
 
 ## Main statements
 
-* `phi_mono`: `φ(δ, N)` is monotone in `δ`.
+* `φ_mono`: `φ(δ, N)` is monotone in `δ`.
 -/
 
 public section
@@ -44,12 +44,12 @@ noncomputable section
 /-- The function `φ(δ, N)` of Kra, Moreira, Richter and Robertson: the largest integer `k` such that
 every `A ⊆ [N]` with `|A| ≥ δ N` contains a sumset `B + C` with `B, C ⊆ [N]` and
 `min {|B|, |C|} ≥ k`. It is stated with Mathlib notions only, and is `sSup (sumsetThresholdSet δ N)`
-by `phi_eq_sSup`. Lemma names spell it `phi`. -/
+by `φ_eq_sSup`. -/
 @[expose] def φ (δ : unitInterval) (N : ℕ) : ℕ :=
   sSup {k | ∀ S ⊆ Finset.Icc 1 N, (δ : ℝ) * N ≤ #S → ∃ A B : Finset ℕ,
     A ⊆ Finset.Icc 1 N ∧ B ⊆ Finset.Icc 1 N ∧ k ≤ #A ∧ k ≤ #B ∧ A + B ⊆ S}
 
-lemma phi_eq_sSup (δ : unitInterval) (N : ℕ) : φ δ N = sSup (sumsetThresholdSet δ N) := rfl
+lemma φ_eq_sSup (δ : unitInterval) (N : ℕ) : φ δ N = sSup (sumsetThresholdSet δ N) := rfl
 
 variable {δ δ' : unitInterval} {N k l : ℕ}
 
@@ -76,49 +76,48 @@ private lemma bddAbove_sumsetThresholdSet (δ : unitInterval) (N : ℕ) :
   ⟨N, fun _ hk ↦ le_of_mem_sumsetThresholdSet hk⟩
 
 /-- The supremum that defines `φ δ N` is attained. -/
-private lemma phi_mem_sumsetThresholdSet (δ : unitInterval) (N : ℕ) :
+private lemma φ_mem_sumsetThresholdSet (δ : unitInterval) (N : ℕ) :
     φ δ N ∈ sumsetThresholdSet δ N :=
   Nat.sSup_mem ⟨0, zero_mem_sumsetThresholdSet δ N⟩ (bddAbove_sumsetThresholdSet δ N)
 
-lemma le_phi (hk : k ∈ sumsetThresholdSet δ N) : k ≤ φ δ N :=
+lemma le_φ (hk : k ∈ sumsetThresholdSet δ N) : k ≤ φ δ N :=
   le_csSup (bddAbove_sumsetThresholdSet δ N) hk
 
-lemma phi_le_self (δ : unitInterval) (N : ℕ) : φ δ N ≤ N :=
-  le_of_mem_sumsetThresholdSet (phi_mem_sumsetThresholdSet δ N)
+lemma φ_le_self (δ : unitInterval) (N : ℕ) : φ δ N ≤ N :=
+  le_of_mem_sumsetThresholdSet (φ_mem_sumsetThresholdSet δ N)
 
 /-- If `k ≤ φ(δ, N)`, then every `S ⊆ [N]` with `|S| ≥ δ N` contains a sumset `A + B` with
 `A, B ⊆ [N]` and `|A|, |B| ≥ k`. -/
-private lemma pairEvent_of_le_phi (hk : k ≤ φ δ N) {S : Finset ℕ} (hS : S ⊆ interval N)
+private lemma pairEvent_of_le_φ (hk : k ≤ φ δ N) {S : Finset ℕ} (hS : S ⊆ interval N)
     (hcard : δ * (N : ℝ) ≤ #S) : pairEvent N k S :=
-  sumsetThresholdSet_of_le hk (phi_mem_sumsetThresholdSet δ N) S hS hcard
+  sumsetThresholdSet_of_le hk (φ_mem_sumsetThresholdSet δ N) S hS hcard
 
 /-- `φ(δ, N) < k` if and only if some `S ⊆ [N]` with `|S| ≥ δ N` contains no sumset `A + B` with
 `A, B ⊆ [N]` and `|A|, |B| ≥ k`. -/
-private lemma phi_lt_iff_existsDenseSetWithoutLargeSumsets :
+private lemma φ_lt_iff_existsDenseSetWithoutLargeSumsets :
     φ δ N < k ↔ existsDenseSetWithoutLargeSumsets N k δ := by
   constructor
   · intro hlt
     by_contra hcon
-    refine hlt.not_ge (le_phi ?_)
+    refine hlt.not_ge (le_φ ?_)
     intro S hS hcard
     by_contra hpair
     exact hcon ⟨S, hS, hcard, hpair⟩
   · rintro ⟨S, hS, hcard, hpair⟩
     by_contra hle
-    exact hpair (pairEvent_of_le_phi (not_lt.mp hle) hS hcard)
+    exact hpair (pairEvent_of_le_φ (not_lt.mp hle) hS hcard)
 
-alias ⟨_, phi_lt_of_existsDenseSetWithoutLargeSumsets⟩ :=
-  phi_lt_iff_existsDenseSetWithoutLargeSumsets
+alias ⟨_, φ_lt_of_existsDenseSetWithoutLargeSumsets⟩ := φ_lt_iff_existsDenseSetWithoutLargeSumsets
 
 private lemma sumsetThresholdSet_mono (h : δ ≤ (δ' : ℝ)) :
     sumsetThresholdSet δ N ⊆ sumsetThresholdSet δ' N := fun _ hk S hS hcard ↦
   hk S hS ((mul_le_mul_of_nonneg_right h N.cast_nonneg).trans hcard)
 
 /-- `φ(δ, N)` is monotone in `δ`. -/
-lemma phi_mono (h : δ ≤ (δ' : ℝ)) : φ δ N ≤ φ δ' N :=
-  le_phi (sumsetThresholdSet_mono h (phi_mem_sumsetThresholdSet δ N))
+lemma φ_mono (h : δ ≤ (δ' : ℝ)) : φ δ N ≤ φ δ' N :=
+  le_φ (sumsetThresholdSet_mono h (φ_mem_sumsetThresholdSet δ N))
 
-lemma phi_div_log_nonneg (δ : unitInterval) (N : ℕ) : 0 ≤ φ δ N / Real.log N :=
+lemma φ_div_log_nonneg (δ : unitInterval) (N : ℕ) : 0 ≤ φ δ N / Real.log N :=
   div_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg N)
 
 end

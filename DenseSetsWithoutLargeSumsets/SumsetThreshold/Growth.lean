@@ -28,17 +28,17 @@ on infinite sumset configurations in the integers and beyond*, arXiv:2311.06197)
 
 ## Main statements
 
-* `phi_div_log_mem_Icc`: Corollary 1.2.
-* `one_div_log_one_div_le_liminf_phi_div_log`: `1 / log (1 / δ) ≤ liminf φ(δ, N) / log N`, the
+* `φ_div_log_mem_Icc`: Corollary 1.2.
+* `one_div_log_one_div_le_liminf_φ_div_log`: `1 / log (1 / δ) ≤ liminf φ(δ, N) / log N`, the
   statement of Corollary C of Hernández and Hetzel (*On growth rates of infinite and finite
   sumsets*, arXiv:2606.07310). The proof here goes through the Kővári–Sós–Turán theorem and is not
   theirs.
-* `one_le_liminf_phi_mul_log_div_log`: `1 ≤ liminf φ(δ, N) * log (1 / δ) / log N`.
-* `limsup_phi_div_log_lt_top_and_liminf_phi_div_log_pos`: Conjecture 4.10, with the limits taken in
-  the extended reals.
-* `liminf_phi_div_log_pos` and `limsup_phi_div_log_le_three_div_log_one_div`: the two halves with
-  real limits.
-* `exists_mul_log_le_phi_le_mul_log`: Conjecture 4.10 with explicit constants, for all large `N`.
+* `one_le_liminf_φ_mul_log_div_log`: `1 ≤ liminf φ(δ, N) * log (1 / δ) / log N`.
+* `limsup_φ_div_log_lt_top_and_liminf_φ_div_log_pos`: Conjecture 4.10, with the limits taken in the
+  extended reals.
+* `liminf_φ_div_log_pos` and `limsup_φ_div_log_le_three_div_log_one_div`: the two halves with real
+  limits.
+* `exists_mul_log_le_φ_le_mul_log`: Conjecture 4.10 with explicit constants, for all large `N`.
 -/
 
 public section
@@ -61,7 +61,7 @@ private lemma div_le_log (hγ_pos : 0 < γ) (hγ_le : γ ≤ 1) (hc_pos : 0 < c)
 every `n ≥ exp (explicitLogThreshold γ c)` and every `δ` with
 `n ^ (-explicitDensityExponent γ c) ≤ δ ≤ 1 - c`,
 `(1 - γ) / log (1 / δ) ≤ φ(δ, n) / log n ≤ (3 + γ) / log (1 / δ)`. -/
-theorem phi_div_log_mem_Icc (hγ : γ ∈ Set.Ioc 0 1) (hc : c ∈ Set.Ioo 0 1) {n : ℕ}
+theorem φ_div_log_mem_Icc (hγ : γ ∈ Set.Ioc 0 1) (hc : c ∈ Set.Ioo 0 1) {n : ℕ}
     (hn : exp (explicitLogThreshold γ c) ≤ n)
     (hδ : (δ : ℝ) ∈ Set.Icc ((n : ℝ) ^ (-explicitDensityExponent γ c)) (1 - c)) :
     φ δ n / log n ∈ Set.Icc ((1 - γ) / log (1 / δ)) ((3 + γ) / log (1 / δ)) := by
@@ -72,10 +72,10 @@ theorem phi_div_log_mem_Icc (hγ : γ ∈ Set.Ioc 0 1) (hc : c ∈ Set.Ioo 0 1) 
     exact_mod_cast (nine_le_of_exp_explicitLogThreshold_le hγ_pos hγ_le hc_pos hc_lt hn).trans_lt'
       (by norm_num)
   have hlog := log_pos hn₁
-  have h₁ := log_div_log_le_phi hγ_pos hγ_le hc_pos hc_lt (div_le_log hγ_pos hγ_le hc_pos hc_lt hn)
+  have h₁ := log_div_log_le_φ hγ_pos hγ_le hc_pos hc_lt (div_le_log hγ_pos hγ_le hc_pos hc_lt hn)
     ((rpow_le_rpow_of_exponent_le hn₁.le
       (neg_le_neg (explicitDensityExponent_le_quarter hγ_pos hc_pos hc_lt))).trans hδ) hδ'
-  have h₂ := phi_lt_log_div_log hγ_pos hγ_le hc_pos hc_lt hn
+  have h₂ := φ_lt_log_div_log hγ_pos hγ_le hc_pos hc_lt hn
     ((rpow_lt_rpow_of_exponent_lt hn₁
       (by linarith [explicitDensityExponent_pos (c := c) hγ_pos])).trans_le hδ) hδ'
   refine ⟨?_, ?_⟩
@@ -85,7 +85,7 @@ theorem phi_div_log_mem_Icc (hγ : γ ∈ Set.Ioc 0 1) (hc : c ∈ Set.Ioo 0 1) 
 
 /-- For fixed `0 < δ < 1`, `1 / log (1 / δ) ≤ liminf φ(δ, N) / log N`. This is the statement of
 Corollary C of Hernández and Hetzel. -/
-theorem one_div_log_one_div_le_liminf_phi_div_log (hδ : δ ∈ Set.Ioo 0 1) :
+theorem one_div_log_one_div_le_liminf_φ_div_log (hδ : δ ∈ Set.Ioo 0 1) :
     1 / log (1 / δ) ≤ liminf (fun N : ℕ ↦ φ δ N / log N) atTop := by
   have hδ_pos : 0 < (δ : ℝ) := hδ.1
   have hδ_lt : (δ : ℝ) < 1 := hδ.2
@@ -93,47 +93,46 @@ theorem one_div_log_one_div_le_liminf_phi_div_log (hδ : δ ∈ Set.Ioo 0 1) :
   refine le_of_forall_lt_imp_le_of_dense ?_
   intro a ha
   rw [lt_div_iff₀ hℓ] at ha
-  refine le_liminf_of_le (isBoundedUnder_le_phi_div_log hδ_pos hδ_lt).isCoboundedUnder_ge ?_
-  filter_upwards [eventually_div_log_le_phi_div_log hδ_pos hδ_lt (γ := 1 - a * log (1 / δ))
+  refine le_liminf_of_le (isBoundedUnder_le_φ_div_log hδ_pos hδ_lt).isCoboundedUnder_ge ?_
+  filter_upwards [eventually_div_log_le_φ_div_log hδ_pos hδ_lt (γ := 1 - a * log (1 / δ))
     (by linarith)] with N hN
   rwa [sub_sub_cancel, mul_div_cancel_right₀ _ hℓ.ne'] at hN
 
 /-- For fixed `0 < δ < 1`, `1 ≤ liminf φ(δ, N) * log (1 / δ) / log N`. -/
-lemma one_le_liminf_phi_mul_log_div_log (hδ_pos : 0 < (δ : ℝ)) (hδ_lt : (δ : ℝ) < 1) :
+lemma one_le_liminf_φ_mul_log_div_log (hδ_pos : 0 < (δ : ℝ)) (hδ_lt : (δ : ℝ) < 1) :
     1 ≤ liminf (fun N : ℕ ↦ φ δ N * log (1 / δ) / log N) atTop := by
   refine le_of_forall_lt_imp_le_of_dense ?_
   intro a ha
   refine le_liminf_of_le (isCoboundedUnder_ge_of_eventually_le _
-    (eventually_phi_mul_log_div_log_le hδ_pos hδ_lt one_pos le_rfl)) ?_
-  filter_upwards [eventually_le_phi_mul_log_div_log hδ_pos hδ_lt (γ := 1 - a) (by linarith)]
+    (eventually_φ_mul_log_div_log_le hδ_pos hδ_lt one_pos le_rfl)) ?_
+  filter_upwards [eventually_le_φ_mul_log_div_log hδ_pos hδ_lt (γ := 1 - a) (by linarith)]
     with N hN
   rwa [sub_sub_cancel] at hN
 
 /-- The lower half of Conjecture 4.10 of Kra, Moreira, Richter and Robertson: for fixed `0 < δ < 1`,
-`liminf φ(δ, N) / log N > 0`. The upper half is `limsup_phi_div_log_le_three_div_log_one_div`. -/
-lemma liminf_phi_div_log_pos (hδ_pos : 0 < (δ : ℝ)) (hδ_lt : (δ : ℝ) < 1) :
+`liminf φ(δ, N) / log N > 0`. The upper half is `limsup_φ_div_log_le_three_div_log_one_div`. -/
+lemma liminf_φ_div_log_pos (hδ_pos : 0 < (δ : ℝ)) (hδ_lt : (δ : ℝ) < 1) :
     0 < liminf (fun N : ℕ ↦ φ δ N / log N) atTop :=
   (one_div_pos.2 (log_one_div_pos hδ_pos hδ_lt)).trans_le
-    (one_div_log_one_div_le_liminf_phi_div_log ⟨hδ_pos, hδ_lt⟩)
+    (one_div_log_one_div_le_liminf_φ_div_log ⟨hδ_pos, hδ_lt⟩)
 
 /-- Conjecture 4.10 of Kra, Moreira, Richter and Robertson with explicit constants: for fixed
 `0 < δ < 1` there are `c > 0` and `C` such that `c * log N ≤ φ(δ, N) ≤ C * log N` for all large
 `N`. -/
-lemma exists_mul_log_le_phi_le_mul_log (hδ_pos : 0 < (δ : ℝ)) (hδ_lt : (δ : ℝ) < 1) :
+lemma exists_mul_log_le_φ_le_mul_log (hδ_pos : 0 < (δ : ℝ)) (hδ_lt : (δ : ℝ) < 1) :
     ∃ c C : ℝ, 0 < c ∧ ∀ᶠ N : ℕ in atTop,
       c * log N ≤ φ δ N ∧ φ δ N ≤ C * log N := by
   refine ⟨(1 - 1 / 2) / log (1 / δ), (3 + 1) / log (1 / δ),
     div_pos (by norm_num) (log_one_div_pos hδ_pos hδ_lt), ?_⟩
-  filter_upwards [eventually_div_log_le_phi_div_log hδ_pos hδ_lt one_half_pos,
-    eventually_phi_div_log_le hδ_pos hδ_lt one_pos le_rfl, eventually_ge_atTop 2]
-    with N h₁ h₂ hN
+  filter_upwards [eventually_div_log_le_φ_div_log hδ_pos hδ_lt one_half_pos, eventually_φ_div_log_le
+    hδ_pos hδ_lt one_pos le_rfl, eventually_ge_atTop 2] with N h₁ h₂ hN
   have hlog : 0 < log N := log_pos (mod_cast hN)
   exact ⟨(le_div_iff₀ hlog).1 h₁, (div_le_iff₀ hlog).1 h₂⟩
 
 /-- Conjecture 4.10 of Kra, Moreira, Richter and Robertson as they state it, with both limits taken
 in the extended reals: for fixed `0 < δ < 1`, `limsup φ(δ, N) / log N < ∞` and
 `liminf φ(δ, N) / log N > 0`. -/
-theorem limsup_phi_div_log_lt_top_and_liminf_phi_div_log_pos (hδ : δ ∈ Set.Ioo 0 1) :
+theorem limsup_φ_div_log_lt_top_and_liminf_φ_div_log_pos (hδ : δ ∈ Set.Ioo 0 1) :
     limsup (fun N : ℕ ↦ ((φ δ N / log N : ℝ) : EReal)) atTop < ⊤ ∧
       0 < liminf (fun N : ℕ ↦ ((φ δ N / log N : ℝ) : EReal)) atTop := by
   have hδ_pos : 0 < (δ : ℝ) := hδ.1
@@ -141,9 +140,9 @@ theorem limsup_phi_div_log_lt_top_and_liminf_phi_div_log_pos (hδ : δ ∈ Set.I
   refine ⟨(limsup_le_of_le (h := ?_)).trans_lt (EReal.coe_lt_top ((3 + 1) / log (1 / δ))),
     (EReal.coe_pos.2 (div_pos one_half_pos (log_one_div_pos hδ_pos hδ_lt))).trans_le
       (le_liminf_of_le (h := ?_))⟩
-  · filter_upwards [eventually_phi_div_log_le hδ_pos hδ_lt one_pos le_rfl] with N hN
+  · filter_upwards [eventually_φ_div_log_le hδ_pos hδ_lt one_pos le_rfl] with N hN
     exact EReal.coe_le_coe_iff.2 hN
-  · filter_upwards [eventually_div_log_le_phi_div_log hδ_pos hδ_lt one_half_pos] with N hN
+  · filter_upwards [eventually_div_log_le_φ_div_log hδ_pos hδ_lt one_half_pos] with N hN
     exact EReal.coe_le_coe_iff.2 (by linarith)
 
 end DenseSetsWithoutLargeSumsets

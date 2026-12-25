@@ -12,11 +12,11 @@ beyond*](https://arxiv.org/abs/2311.06197), Bull. Amer. Math. Soc. 62 (2025), 53
 
 ## Results
 
-Theorems 1 and 2 are Theorem 1.1 and Corollary 1.2 of the paper. Theorem 3 is Corollary C of
-Hernández and Hetzel,
+Theorems 1, 2 and 3 are Theorem 1.1, Corollary 1.2 and Theorem 1.3 of the paper. Theorem 4 is
+Corollary C of Hernández and Hetzel,
 [*On growth rates of infinite and finite sumsets*](https://arxiv.org/abs/2606.07310), which the
-paper quotes for the lower bound of Corollary 1.2. Theorem 4 is Conjecture 4.10 of Kra, Moreira,
-Richter and Robertson. Theorem 5 answers their Question 4.12, which asks whether
+paper quotes for the lower bound of Corollary 1.2. Theorem 5 is Conjecture 4.10 of Kra, Moreira,
+Richter and Robertson. Theorem 6 answers their Question 4.12, which asks whether
 $\liminf_N \varphi(\delta_N, N) / \log N > 0$ for some sequence $\delta_N \to 0$, in the negative.
 
 **Theorem 1** (`exists_dense_subset_forall_add_not_subset'`). Let $0 < \gamma \le 1$ and
@@ -34,7 +34,7 @@ n_0 = \exp\left(\frac{\exp(10^5 / c)}{(\gamma T)^{16}}\right),$$
 and $T$ is the constant `SimpleGraph.triangleRemovalBound` of the triangle removal lemma in Mathlib
 at $\gamma^{300} / \exp(2 \cdot 10^5 / c)$.
 
-**Theorem 2** (`phi_div_log_mem_Icc'`). Let $\gamma$, $c$, $\alpha$ and $n_0$ be as in Theorem 1. If
+**Theorem 2** (`φ_div_log_mem_Icc'`). Let $\gamma$, $c$, $\alpha$ and $n_0$ be as in Theorem 1. If
 $n \ge n_0$ and $n^{-\alpha} \le \delta \le 1 - c$, then
 
 $$\frac{1 - \gamma}{\log(1 / \delta)} \le \frac{\varphi(\delta, n)}{\log n}
@@ -44,22 +44,32 @@ where $\varphi(\delta, n)$ is the largest integer $k$ such that every $S \subset
 $\left\lvert S\right\rvert \ge \delta n$ contains a sumset $A + B$ with $A, B \subseteq [n]$ and
 $\min\lbrace\left\lvert A\right\rvert, \left\lvert B\right\rvert\rbrace \ge k$.
 
-**Theorem 3** (`one_div_log_one_div_le_liminf_phi_div_log'`). Let $0 < \delta < 1$. Then
+**Theorem 3** (`setBernoulli_real_exists_add_subset_le'`). Let $\gamma$, $c$, $\alpha$ and $n_0$ be
+as in Theorem 1. If $n \ge n_0$, $n^{-\alpha} < \delta \le 1 - c$ and $S$ is the random subset of
+$[n]$ that contains each element independently with probability $\delta$, then
+
+$$\mathbb{P}\left(A + B \subseteq S \text{ for some } A, B \subseteq [n] \text{ with }
+\min\lbrace\left\lvert A\right\rvert, \left\lvert B\right\rvert\rbrace \ge k\right)
+\le \frac{4 k^2}{n^{\gamma / (8 (\gamma + 3))}},$$
+
+where $k = \lceil (3 + \gamma) \log n / \log(1 / \delta) \rceil$.
+
+**Theorem 4** (`one_div_log_one_div_le_liminf_φ_div_log'`). Let $0 < \delta < 1$. Then
 
 $$\frac{1}{\log(1 / \delta)} \le \liminf_{N \to \infty} \frac{\varphi(\delta, N)}{\log N}.$$
 
-**Theorem 4** (`limsup_phi_div_log_lt_top_and_liminf_phi_div_log_pos'`). Let $0 < \delta < 1$. Then
+**Theorem 5** (`limsup_φ_div_log_lt_top_and_liminf_φ_div_log_pos'`). Let $0 < \delta < 1$. Then
 
 $$\limsup_{N \to \infty} \frac{\varphi(\delta, N)}{\log N} < \infty \quad \text{and} \quad
 \liminf_{N \to \infty} \frac{\varphi(\delta, N)}{\log N} > 0.$$
 
-**Theorem 5** (`liminf_phi_div_log_eq_zero'`). Let $(\delta_N)$ be a sequence in $[0, 1]$. If
+**Theorem 6** (`liminf_φ_div_log_eq_zero'`). Let $(\delta_N)$ be a sequence in $[0, 1]$. If
 $\delta_N \to 0$, then
 
 $$\liminf_{N \to \infty} \frac{\varphi(\delta_N, N)}{\log N} = 0.$$
 
 [DenseSetsWithoutLargeSumsetsPalomar/Challenge.lean](DenseSetsWithoutLargeSumsetsPalomar/Challenge.lean)
-states Theorems 1 to 5 with `sorry`, and
+states Theorems 1 to 6 with `sorry`, and
 [DenseSetsWithoutLargeSumsetsPalomar/Solution.lean](DenseSetsWithoutLargeSumsetsPalomar/Solution.lean)
 proves them from the library.
 
@@ -97,13 +107,14 @@ lake build
 ```
 
 The default build includes the library and the solution. `lake build Challenge` builds the
-challenge, and its five `sorry` warnings are expected.
+challenge, and its six `sorry` warnings are expected.
 
 ## Verification
 
-`Challenge.lean` imports only the Mathlib module `Mathlib.Combinatorics.SimpleGraph.Triangle.Removal`.
-It defines `φ`, `α` and `n₀` with Mathlib notions, and states the five theorems above with `sorry`.
-[comparator.json](comparator.json) names these five theorems,
+`Challenge.lean` imports only the Mathlib modules `Mathlib.Combinatorics.SimpleGraph.Triangle.Removal`
+and `Mathlib.Probability.Distributions.SetBernoulli`. It defines `φ`, `α` and `n₀` with Mathlib
+notions, and states the six theorems above with `sorry`.
+[comparator.json](comparator.json) names these six theorems,
 `DenseSetsWithoutLargeSumsetsPalomar.Challenge` and `DenseSetsWithoutLargeSumsetsPalomar.Solution`
 as the modules to compare, and `propext`, `Classical.choice` and `Quot.sound` as the permitted
 axioms.

@@ -25,10 +25,10 @@ This file proves the uniform form. The proof is not the one of Hernández and He
 
 ## Main statements
 
-* `log_div_log_le_phi`: for `0 < γ ≤ 1` and `0 < c < 1`, every `n` with
+* `log_div_log_le_φ`: for `0 < γ ≤ 1` and `0 < c < 1`, every `n` with
   `200 / (γ ^ 2 * c ^ 2) ≤ log n` and every `δ` with `n ^ (-(γ / 4)) ≤ δ ≤ 1 - c`,
   `(1 - γ) * log n / log (1 / δ) ≤ φ(δ, n)`.
-* `eventually_div_log_le_phi_div_log`: for fixed `0 < δ < 1`, `γ > 0` and all large `N`,
+* `eventually_div_log_le_φ_div_log`: for fixed `0 < δ < 1`, `γ > 0` and all large `N`,
   `(1 - γ) / log (1 / δ) ≤ φ(δ, N) / log N`.
 -/
 
@@ -105,7 +105,7 @@ private lemma mul_log_add_le_and_mul_one_add_lt {γ c θ : ℝ} {n k : ℕ} {δ 
   exact ⟨mul_add_two_mul_log_add_two_le (mod_cast hk) (by linarith) hθ hθ₁ hθγ hℓ hKℓ hKL hL₂,
     mul_one_add_lt_mul_mul (by positivity) hn hδ₀ hL₁ hθ hθ₁ hγ hℓ hKL hL₃⟩
 
-private lemma le_phi_of_le_log_div_log_add_one {γ c θ : ℝ} {n k : ℕ} {δ : unitInterval}
+private lemma le_φ_of_le_log_div_log_add_one {γ c θ : ℝ} {n k : ℕ} {δ : unitInterval}
     (hc₀ : 0 < c) (hc : c < 1) (hθ : 0 < θ) (hθ₁ : θ ≤ 1) (hθγ : θ / log (1 / (1 - c)) ≤ γ / 12)
     (hL₁ : 1 ≤ log n) (hL₂ : 3 - 2 * log θ ≤ γ / 2 * log n)
     (hL₃ : (2 / log (1 / (1 - c)) + 2) * 32 / (9 * θ) < log n) (hδ : (n : ℝ) ^ (-(γ / 4)) ≤ δ)
@@ -118,12 +118,12 @@ private lemma le_phi_of_le_log_div_log_add_one {γ c θ : ℝ} {n k : ℕ} {δ :
   have hkn : (k : ℝ) ≤ n := by
     nlinarith [mul_le_mul_of_nonneg_right
       (mul_le_mul hθ₁ (unitInterval.le_one δ) hδ₀.le zero_le_one) hn.le]
-  exact le_phi fun S hS hcard ↦
+  exact le_φ fun S hS hcard ↦
     pairEvent_of_mul_log_le hk (mod_cast hkn) hδ₀ hθ.le h₁ h₂ hS hcard
 
 /-- For `γ > 0` and `0 < c < 1`, for all large `n` and every `δ` with `n ^ (-(γ / 4)) ≤ δ ≤ 1 - c`,
 we have `⌈(1 - γ) * log n / log (1 / δ)⌉ ≤ φ(δ, n)`. -/
-private lemma eventually_forall_ceil_le_phi {γ c : ℝ} (hγ : 0 < γ) (hc₀ : 0 < c) (hc : c < 1) :
+private lemma eventually_forall_ceil_le_φ {γ c : ℝ} (hγ : 0 < γ) (hc₀ : 0 < c) (hc : c < 1) :
     ∀ᶠ n : ℕ in atTop, ∀ δ : unitInterval, (n : ℝ) ^ (-(γ / 4)) ≤ δ → δ ≤ 1 - c →
       ⌈(1 - γ) * log n / log (1 / δ)⌉₊ ≤ φ δ n := by
   have hℓ₀ := log_one_div_pos (sub_pos.2 hc) (sub_lt_self 1 hc₀)
@@ -135,7 +135,7 @@ private lemma eventually_forall_ceil_le_phi {γ c : ℝ} (hγ : 0 < γ) (hc₀ :
     with n h₁ h₂ h₃ δ hδ hδ'
   rcases Nat.eq_zero_or_pos ⌈(1 - γ) * log n / log (1 / (δ : ℝ))⌉₊ with h₀ | hk
   · exact h₀ ▸ Nat.zero_le _
-  · exact le_phi_of_le_log_div_log_add_one hc₀ hc (lt_min one_pos (by positivity)) (min_le_left _ _)
+  · exact le_φ_of_le_log_div_log_add_one hc₀ hc (lt_min one_pos (by positivity)) (min_le_left _ _)
       ((div_le_iff₀ hℓ₀).2 ((min_le_right _ _).trans_eq (by ring)))
       h₁ ((div_le_iff₀' (half_pos hγ)).1 h₂) h₃ hδ hδ' hk
       (Nat.ceil_lt_add_one (Nat.ceil_pos.1 hk).le).le
@@ -168,7 +168,7 @@ private lemma two_div_add_two_mul_div_lt {γ c L : ℝ} (hγ : 0 < γ) (hγ' : �
 
 /-- For `0 < γ ≤ 1` and `0 < c < 1`, for every `n` with `200 / (γ ^ 2 * c ^ 2) ≤ log n` and every
 `δ` with `n ^ (-(γ / 4)) ≤ δ ≤ 1 - c`, we have `(1 - γ) * log n / log (1 / δ) ≤ φ(δ, n)`. -/
-lemma log_div_log_le_phi {γ c : ℝ} (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc₀ : 0 < c) (hc : c < 1) {n : ℕ}
+lemma log_div_log_le_φ {γ c : ℝ} (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc₀ : 0 < c) (hc : c < 1) {n : ℕ}
     (hn : 200 / (γ ^ 2 * c ^ 2) ≤ log n) {δ : unitInterval} (hδ : (n : ℝ) ^ (-(γ / 4)) ≤ δ)
     (hδ' : δ ≤ 1 - c) :
     (1 - γ) * log n / log (1 / δ) ≤ φ δ n := by
@@ -178,7 +178,7 @@ lemma log_div_log_le_phi {γ c : ℝ} (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc₀ : 
   · exact h₀ ▸ Nat.zero_le _
   have h₂₀₀ : 200 ≤ γ ^ 2 * c ^ 2 * log n := (div_le_iff₀' (by positivity)).1 hn
   have hL : 0 < log n := (by positivity : (0 : ℝ) < 200 / (γ ^ 2 * c ^ 2)).trans_le hn
-  refine le_phi_of_le_log_div_log_add_one (θ := γ * c / 12) hc₀ hc (by positivity)
+  refine le_φ_of_le_log_div_log_add_one (θ := γ * c / 12) hc₀ hc (by positivity)
     (by linarith [mul_le_of_le_one_left hc₀.le hγ']) ?_ ?_
     (three_sub_two_mul_log_le hγ hγ' hc₀ hc hL h₂₀₀)
     (two_div_add_two_mul_div_lt hγ hγ' hc₀ hc hL h₂₀₀) hδ hδ' hk
@@ -193,19 +193,19 @@ lemma log_div_log_le_phi {γ c : ℝ} (hγ : 0 < γ) (hγ' : γ ≤ 1) (hc₀ : 
 /-- The lower bound of Hernández and Hetzel in the uniform form of Corollary 1.2 of *Dense sets
 without large sumsets*: for `γ > 0` and `0 < c < 1`, for all large `n` and every `δ` with
 `n ^ (-(γ / 4)) ≤ δ ≤ 1 - c`, we have `(1 - γ) * log n / log (1 / δ) ≤ φ(δ, n)`. -/
-private lemma eventually_forall_log_div_log_le_phi {γ c : ℝ} (hγ : 0 < γ) (hc₀ : 0 < c)
+private lemma eventually_forall_log_div_log_le_φ {γ c : ℝ} (hγ : 0 < γ) (hc₀ : 0 < c)
     (hc : c < 1) :
     ∀ᶠ n : ℕ in atTop, ∀ δ : unitInterval, (n : ℝ) ^ (-(γ / 4)) ≤ δ → δ ≤ 1 - c →
       (1 - γ) * log n / log (1 / δ) ≤ φ δ n := by
-  filter_upwards [eventually_forall_ceil_le_phi hγ hc₀ hc] with n hn δ hδ hδ'
+  filter_upwards [eventually_forall_ceil_le_φ hγ hc₀ hc] with n hn δ hδ hδ'
     using (Nat.le_ceil _).trans (Nat.cast_le.2 (hn δ hδ hδ'))
 
 variable {γ : ℝ} {δ : unitInterval}
 
 /-- For fixed `0 < δ < 1`, `γ > 0` and all large `N`, `(1 - γ) / log (1 / δ) ≤ φ(δ, N) / log N`. -/
-lemma eventually_div_log_le_phi_div_log (hδ_pos : 0 < (δ : ℝ)) (hδ_lt : (δ : ℝ) < 1) (hγ : 0 < γ) :
+lemma eventually_div_log_le_φ_div_log (hδ_pos : 0 < (δ : ℝ)) (hδ_lt : (δ : ℝ) < 1) (hγ : 0 < γ) :
     ∀ᶠ N : ℕ in atTop, (1 - γ) / log (1 / δ) ≤ φ δ N / log N := by
-  filter_upwards [eventually_forall_log_div_log_le_phi hγ (sub_pos.2 hδ_lt) (sub_lt_self 1 hδ_pos),
+  filter_upwards [eventually_forall_log_div_log_le_φ hγ (sub_pos.2 hδ_lt) (sub_lt_self 1 hδ_pos),
     tendsto_natCast_atTop_atTop.eventually
       ((tendsto_rpow_neg_atTop (by positivity : 0 < γ / 4)).eventually_le_const hδ_pos),
     eventually_ge_atTop 2] with N hN hδN hN₂
@@ -213,9 +213,9 @@ lemma eventually_div_log_le_phi_div_log (hδ_pos : 0 < (δ : ℝ)) (hδ_lt : (δ
   exact (div_le_iff₀ (log_one_div_pos hδ_pos hδ_lt)).1 (hN δ hδN (sub_sub_cancel 1 _).ge)
 
 /-- For fixed `0 < δ < 1`, `γ > 0` and all large `N`, `1 - γ ≤ φ(δ, N) * log (1 / δ) / log N`. -/
-lemma eventually_le_phi_mul_log_div_log (hδ_pos : 0 < (δ : ℝ)) (hδ_lt : (δ : ℝ) < 1) (hγ : 0 < γ) :
+lemma eventually_le_φ_mul_log_div_log (hδ_pos : 0 < (δ : ℝ)) (hδ_lt : (δ : ℝ) < 1) (hγ : 0 < γ) :
     ∀ᶠ N : ℕ in atTop, 1 - γ ≤ φ δ N * log (1 / δ) / log N := by
-  filter_upwards [eventually_div_log_le_phi_div_log hδ_pos hδ_lt hγ, eventually_ge_atTop 2]
+  filter_upwards [eventually_div_log_le_φ_div_log hδ_pos hδ_lt hγ, eventually_ge_atTop 2]
     with N hN hN₂
   rw [div_le_div_iff₀ (log_one_div_pos hδ_pos hδ_lt) (log_pos (mod_cast hN₂))] at hN
   rwa [le_div_iff₀ (log_pos (mod_cast hN₂))]
